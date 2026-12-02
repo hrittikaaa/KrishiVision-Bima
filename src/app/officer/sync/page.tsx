@@ -1,0 +1,5 @@
+import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+
+export default function Page() {
+  return <PagePlaceholder title="Sync queue" task="Task 8" />;
+}

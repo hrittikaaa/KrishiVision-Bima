@@ -1,6 +1,6 @@
 import type { IconName } from '@/components/ui/Icon';
 import { REG_DEFAULT, type CaptureStage, type RegForm } from '@/data/farmers';
-import type { Lang, Stage } from './types';
+import { STAGES, WORKSPACES, type Lang, type Stage, type Workspace } from './types';
 
 export interface QueueItem { icon: IconName; t: string; sub: string; size: string }
 export type ToastKind = 'ok' | 'warn' | 'ai';
@@ -84,4 +84,42 @@ export function seed(p: Partial<SeedParams> = {}): DemoData {
     note: '',
     decided: '',
   };
+}
+
+// ---------- deep links: ?ws=insurer&page=detail&stage=review ----------
+const PAGE_ROUTES: Record<Workspace, Record<string, string>> = {
+  officer: { home: '/officer/', farmers: '/officer/farmers/', register: '/officer/register/', plot: '/officer/plot/', capture: '/officer/capture/', timeline: '/officer/timeline/', claim: '/officer/claim/', sync: '/officer/sync/' },
+  farmer: { home: '/farmer/', policy: '/farmer/policy/', claim: '/farmer/claim/', messages: '/farmer/messages/' },
+  insurer: { overview: '/insurer/', queue: '/insurer/queue/', detail: '/insurer/claims/CLM-B27-0093/' },
+  mfi: { overview: '/mfi/', map: '/mfi/map/', loans: '/mfi/loans/', payouts: '/mfi/payouts/', risk: '/mfi/risk/' },
+};
+const WS_HOME: Record<Workspace, string> = { officer: '/officer/', farmer: '/farmer/', insurer: '/insurer/', mfi: '/mfi/' };
+const KNOWN_KEYS = ['ws', 'page', 'stage', 'lang', 'offline', 'vstep', 'regStep', 'regDone', 'pts', 'stick', 'photos', 'shot', 'from'];
+
+export interface DeepLink { route: string; params: Partial<SeedParams>; hasParams: boolean }
+
+export function parseDeepLink(search: string): DeepLink {
+  const q = new URLSearchParams(search);
+  const hasParams = KNOWN_KEYS.some((k) => q.has(k));
+  const wsRaw = q.get('ws');
+  const ws: Workspace = (WORKSPACES as string[]).includes(wsRaw ?? '') ? (wsRaw as Workspace) : 'officer';
+  const route = PAGE_ROUTES[ws][q.get('page') ?? ''] ?? WS_HOME[ws];
+
+  const params: Partial<SeedParams> = {};
+  const stage = q.get('stage');
+  if ((STAGES as string[]).includes(stage ?? '')) params.stage = stage as Stage;
+  const lang = q.get('lang');
+  if (lang === 'bn' || lang === 'en') params.lang = lang;
+  if (q.get('offline') === 'true') params.offline = true;
+  for (const k of ['vstep', 'regStep', 'pts', 'photos'] as const) {
+    const v = q.get(k);
+    if (v !== null && v !== '' && !Number.isNaN(Number(v))) params[k] = Number(v);
+  }
+  if (q.get('regDone') === 'true') params.regDone = true;
+  if (q.get('stick') === 'true') params.stick = true;
+  const shot = q.get('shot');
+  if (shot === 'live' || shot === 'fail' || shot === 'pass' || shot === 'analyzing') params.shot = shot;
+  const from = q.get('from');
+  if (from) params.from = from;
+  return { route, params, hasParams };
 }

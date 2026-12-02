@@ -1,4 +1,8 @@
 import type { Metadata, Viewport } from 'next';
+import { Suspense } from 'react';
+import { DemoBar } from '@/components/shell/DemoBar';
+import { DeepLinkSeed } from '@/components/shell/DeepLinkSeed';
+import { Toast } from '@/components/ui/Toast';
 import { fontBn, fontMono, fontSans } from '@/lib/fonts';
 import './globals.css';
 
@@ -12,7 +16,13 @@ export const viewport: Viewport = { themeColor: '#1F4D3A', width: 'device-width'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fontSans.variable} ${fontBn.variable} ${fontMono.variable}`}>
-      <body className="kv">{children}</body>
+      <body className="kv kv-bg min-h-dvh">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
+        <Suspense fallback={null}><DeepLinkSeed /></Suspense>
+        <DemoBar />
+        {children}
+        <Toast />
+      </body>
     </html>
   );
 }

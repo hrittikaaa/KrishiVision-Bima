@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "npx serve out",
     "test": "vitest run",
-    "check": "node scripts/check-compliance.mjs"
+    "check": "node scripts/check-compliance.mjs",
+    "postbuild": "node scripts/flatten-rsc.mjs"
   },
   "dependencies": {
     "motion": "^14.14.0",

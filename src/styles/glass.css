@@ -14,7 +14,7 @@
   color: var(--lg-fg);
   border-radius: var(--lg-r, var(--r-l));
   background:
-    repeating-radial-gradient(circle at 17% 32%, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
+    repeating-radial-gradient(circle at 17% 32%, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 4px),
     linear-gradient(135deg, var(--lg-bg1), var(--lg-bg2));
   -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
   backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));

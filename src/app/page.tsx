@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 export default function Home() {
   const router = useRouter();
   useEffect(() => {
-    router.replace('/officer/');
+    // A deep link (?ws=...) is routed by DeepLinkSeed; otherwise start in the Field Officer app.
+    if (!window.location.search) router.replace('/officer/');
   }, [router]);
-  return <a href="/officer/">Open KrishiVision Bima</a>;
+  return <main id="main" className="p-6"><a href="/officer/">Open KrishiVision Bima</a></main>;
 }
