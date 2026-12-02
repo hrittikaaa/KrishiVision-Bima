@@ -1,0 +1,104 @@
+/* Liquid glass: layered blur+saturate, specular highlight, gradient hairline (mask technique), subtle grain, pointer glow. */
+.lg {
+  --lg-bg1: rgba(255, 255, 255, 0.78);
+  --lg-bg2: rgba(255, 255, 255, 0.56);
+  --lg-blur: 18px;
+  --lg-sat: 170%;
+  --lg-edge1: rgba(255, 255, 255, 0.95);
+  --lg-edge2: rgba(255, 255, 255, 0.28);
+  --lg-spec: rgba(255, 255, 255, 0.5);
+  --lg-shadow: 0 10px 30px -10px rgba(15, 42, 32, 0.28);
+  --lg-fg: var(--ink);
+  position: relative;
+  isolation: isolate;
+  color: var(--lg-fg);
+  border-radius: var(--lg-r, var(--r-l));
+  background:
+    repeating-radial-gradient(circle at 17% 32%, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 4px),
+    linear-gradient(135deg, var(--lg-bg1), var(--lg-bg2));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--lg-shadow);
+}
+.lg-dark {
+  --lg-bg1: rgba(22, 40, 33, 0.8);
+  --lg-bg2: rgba(15, 30, 25, 0.66);
+  --lg-blur: 16px;
+  --lg-sat: 150%;
+  --lg-edge1: rgba(255, 255, 255, 0.34);
+  --lg-edge2: rgba(255, 255, 255, 0.06);
+  --lg-spec: rgba(255, 255, 255, 0.16);
+  --lg-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+  --lg-fg: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--lg-shadow);
+}
+.lg-forest {
+  --lg-bg1: rgba(31, 77, 58, 0.94);
+  --lg-bg2: rgba(22, 58, 44, 0.88);
+  --lg-blur: 14px;
+  --lg-sat: 130%;
+  --lg-edge1: rgba(255, 255, 255, 0.3);
+  --lg-edge2: rgba(255, 255, 255, 0.05);
+  --lg-spec: rgba(255, 255, 255, 0.14);
+  --lg-shadow: 0 14px 36px -14px rgba(15, 42, 32, 0.6);
+  --lg-fg: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--lg-shadow);
+}
+/* gradient hairline border via mask-composite */
+.lg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(150deg, var(--lg-edge1), var(--lg-edge2) 38%, var(--lg-edge2) 62%, var(--lg-edge1));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: 1;
+}
+/* specular top highlight */
+.lg::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 46%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--lg-spec), transparent);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+.lg > * { position: relative; z-index: 2; }
+.lg > .lg-glowwrap { position: absolute; z-index: 0; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.lg-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 320px;
+  margin: -160px 0 0 -160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.42), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+  will-change: transform, opacity;
+}
+.lg-dark .lg-glow, .lg-forest .lg-glow { background: radial-gradient(circle, rgba(126, 203, 143, 0.28), transparent 65%); }
+.lg-i:hover > .lg-glowwrap > .lg-glow { opacity: 1; }
+/* gentle hover / press lift (transform only) */
+.lg-i { transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease); }
+@media (hover: hover) { .lg-i:hover { transform: translateY(-2px); } }
+.lg-i:active { transform: scale(0.985); }
+@media (hover: none) { .lg-glowwrap { display: none; } }
+/* no backdrop-filter support: near-opaque surfaces keep text legible */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .lg { background: rgba(255, 255, 255, 0.96); }
+  .lg-dark { background: rgb(18, 32, 27); }
+  .lg-forest { background: rgb(26, 66, 50); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-i, .lg-glow { transition: none !important; }
+  .lg-i:hover, .lg-i:active { transform: none !important; }
+}

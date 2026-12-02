@@ -10,3 +10,18 @@ Thumbs.db
 # Environment and secrets
 .env
 .env.*
+
+# Design reference export (not for the public repo)
+design-reference/
+node_modules
+node_modules
+.next
+out
+next-env.d.ts
+.superpowers
+*.tsbuildinfo
+
+.vercel
+.env*
+.playwright-mcp
+scratch-*.png
