@@ -1,0 +1,12 @@
+# Internal planning documents and competition PDFs (not for the public repo)
+*.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment and secrets
+.env
+.env.*
