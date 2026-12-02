@@ -212,3 +212,16 @@ textarea.input{padding:12px 14px;min-height:96px;resize:vertical;line-height:1.5
 .cam-view{container-type:size}
 .scan-line{position:absolute;left:4%;right:4%;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(94,195,224,.95),transparent);box-shadow:0 0 18px rgba(94,195,224,.8);animation:kvScanT 2.2s ease-in-out infinite;pointer-events:none}
 @keyframes kvScanT{0%{transform:translateY(6cqh)}50%{transform:translateY(88cqh)}100%{transform:translateY(6cqh)}}
+
+/* phones: every control is at least 44px (WCAG 2.5.5 / brief) */
+@media (max-width:480px){
+.dchip,.seg-i,.chip-s,.btn-sm,.input-s{min-height:44px}
+.seg-i{min-width:44px}
+.kebab,.wnav-ib{width:44px;height:44px}
+.badge[role=switch]{min-height:44px}
+.rail-i,.nav-i{min-height:44px}
+}
+.seg-wrap{flex-wrap:wrap}
+/* visible keyboard focus everywhere (buttons, links, sliders, summaries, map shapes) */
+.kv :is(button,a,summary,[role=slider],[role=button],[tabindex],input,select,textarea):focus-visible{outline:3px solid rgba(46,143,184,.8);outline-offset:2px}
+.kv .glass-dark :is(button,a):focus-visible,.kv .lg-dark :is(button,a):focus-visible,.kv .lg-forest :is(button,a):focus-visible,.kv .dchip:focus-visible{outline-color:#fff}

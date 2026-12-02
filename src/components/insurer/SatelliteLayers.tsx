@@ -17,7 +17,7 @@ export function SatelliteLayers() {
     <section className="card p16 col g12" aria-label="Satellite cross-check">
       <div className="row between wrap g8">
         <div className="col"><h2 className="h3 row g8"><Icon name="satellite" className="c-sky" />Satellite cross-check</h2><span className="t-xs faint">Sentinel-1 radar &amp; Sentinel-2 optical · 10 m pixels · simulated imagery</span></div>
-        <div className="seg" role="group" aria-label="Satellite layer">
+        <div className="seg seg-wrap max-w-full" role="group" aria-label="Satellite layer">
           {(Object.keys(SAT_LAYER_LABELS) as SatLayer[]).map((k) => <button key={k} type="button" className={`seg-i ${layer === k ? 'on' : ''}`} aria-pressed={layer === k} onClick={() => setLayer(k)}>{SAT_LAYER_LABELS[k]}</button>)}
           <button type="button" className={`seg-i ${plot ? 'on' : ''}`} aria-pressed={plot} onClick={() => setPlot(!plot)}><Icon name="target" size="xs" />Plot boundary</button>
         </div>

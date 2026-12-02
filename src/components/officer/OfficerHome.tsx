@@ -51,7 +51,7 @@ export function OfficerHome() {
     <div className="mx-auto w-full max-w-[1280px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6">
       <PageHeader desktopOnly kicker="KrishiVision Bima · Field" title="Field Officer" sub="Jamalganj upazila, Sunamganj · Boro 2027" />
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-6">
-        <div className="col g16">
+        <div className="col g16 min-w-0">
           <Reveal className="hero-forest r-l rel ovh" >
             <div style={{ padding: 18, color: '#fff' }}>
               <div className="row between">
@@ -103,7 +103,7 @@ export function OfficerHome() {
           </div>
         </div>
 
-        <div className="col g16">
+        <div className="col g16 min-w-0">
           <div className="col g8">
             <div className="row between"><span className="label">Today&apos;s field visits</span><span className="t-xs faint">3 of 6 shown</span></div>
             <div className="card ovh">

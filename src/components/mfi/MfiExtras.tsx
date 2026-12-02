@@ -39,7 +39,7 @@ export function Receipt() {
   if (g.state === 'locked') return <LockedState title="No receipt yet" reason={g.reason} href="/mfi/payouts/" cta="Open payouts & recovery" />;
   return (
     <div className="mx-auto w-full max-w-[760px] px-3 pb-8 pt-3 md:px-4">
-      <nav className="row g6 t-sm" aria-label="Breadcrumb"><Link href="/mfi/payouts/" className="c-sky w6" style={{ minHeight: 32, display: 'inline-flex', alignItems: 'center' }}>Payouts &amp; recovery</Link><Icon name="chev-r" size="xs" className="faint" /><span className="w7" aria-current="page">Settlement receipt</span></nav>
+      <nav className="row g6 t-sm" aria-label="Breadcrumb"><Link href="/mfi/payouts/" className="c-sky w6" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Payouts &amp; recovery</Link><Icon name="chev-r" size="xs" className="faint" /><span className="w7" aria-current="page">Settlement receipt</span></nav>
       <Reveal className="card p24 col g16 mt-3">
         <div className="col g16">
           <div className="row between wrap g12"><div className="col"><span className="label">{MFI_NAME} (demo)</span><h1 className="h1">Settlement receipt</h1><span className="t-sm muted">14 Apr 2027, 11:24</span></div><span className="badge b-green" style={{ height: 30, fontSize: 13 }}><Icon name="check-circle" />Completed</span></div>

@@ -42,7 +42,7 @@ export function WorkspaceHeader({ ws }: { ws: 'insurer' | 'mfi' }) {
   return (
     <Glass variant="forest" as="header" className="sticky top-14 z-30 mx-2 mt-2 md:mx-3" style={{ ['--lg-r' as string]: '18px' }}>
       <div className="flex min-h-[60px] items-center gap-2 px-3 py-2 md:gap-3 md:px-4">
-        <Link href={p.home} className="flex min-w-0 items-center gap-2.5" aria-label={`${p.title} home`}>
+        <Link href={p.home} className="flex min-h-11 min-w-0 items-center gap-2.5" aria-label={`${p.title} home`}>
           <img src={LOGO} alt="" width={34} height={34} className="flex-none rounded-[9px] bg-white/90 p-0.5" />
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-[14px] font-extrabold">{p.title}</span>

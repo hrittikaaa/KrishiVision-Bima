@@ -57,7 +57,7 @@ export function TopBar({ ws }: { ws: 'officer' | 'farmer' }) {
         <button
           type="button" role="switch" aria-checked={online} onClick={toggle}
           aria-label={online ? 'Online. Tap to simulate going offline' : 'Offline. Tap to reconnect'}
-          className={`badge !h-9 !px-3 ${online ? 'b-green' : 'b-amber'}`}
+          className={`badge !h-11 !px-3 ${online ? 'b-green' : 'b-amber'}`}
         >
           <Icon name={online ? 'wifi' : 'wifi-off'} />
           <span>{!online ? `Offline · ${n}` : syncing ? 'Syncing…' : 'Online'}</span>
