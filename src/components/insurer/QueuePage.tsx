@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { DCard } from '@/components/charts/DCard';
@@ -9,6 +10,7 @@ import { PageHeader } from '@/components/shell/PageHeader';
 import { confMeta, STATUS_META, TYPE_ICON, type ClaimRow } from '@/data/claims';
 import { claimRowsFor, DEFAULT_FILTERS, filterRows, synced, type ClaimFilters } from '@/lib/insurer';
 import { useDemo } from '@/store/demo';
+import { useIsDesktop } from '@/lib/useMedia';
 import { useUi } from '@/store/ui';
 
 const PILL = { 'b-sky': 'pill-sky', 'b-amber': 'pill-amber', 'b-gray': 'pill-gray', 'b-green': 'pill-green', 'b-red': 'pill-red', 'b-forest': 'pill-green', 'b-violet': 'pill-gray' } as const;
@@ -17,6 +19,7 @@ const TABS = [['all', 'All', 'list'], ['ai', 'AI Verified', 'cpu'], ['human', 'H
 
 export function QueuePage() {
   const { stage, pushToast } = useDemo();
+  const desktop = useIsDesktop();
   const q = useUi((s) => s.q);
   const setQ = useUi((s) => s.setQ);
   const [f, setF] = useState<ClaimFilters>(DEFAULT_FILTERS);
@@ -68,7 +71,7 @@ export function QueuePage() {
                   const cm = r.conf != null ? confMeta(r.conf) : null;
                   return (
                     <tr key={r.id} className={r.rahim ? 'hl' : ''}>
-                      <td><span className="row g10"><span className="icbox icbox-s tint c-forest" style={{ width: 30, height: 30 }}><Icon name={TYPE_ICON[r.type]} size="xs" /></span><span className="mono w7">{r.id}</span>{r.rahim && (stage === 'verifying' || stage === 'review') && <span className="badge b-forest" style={{ height: 20, fontSize: 10.5 }}>NEW</span>}</span></td>
+                      <td><span className="row g10"><span className="icbox icbox-s tint c-forest" style={{ width: 30, height: 30 }}><Icon name={TYPE_ICON[r.type]} size="xs" /></span><motion.span layoutId={r.rahim && desktop ? 'claim-0093' : undefined} className="mono w7">{r.id}</motion.span>{r.rahim && (stage === 'verifying' || stage === 'review') && <span className="badge b-forest" style={{ height: 20, fontSize: 10.5 }}>NEW</span>}</span></td>
                       <td className="w6">{r.farmer}</td>
                       <td><span className="col"><span>{r.upazila}</span><span className="t-xs faint">{r.district}</span></span></td>
                       <td>Boro rice</td>
@@ -105,11 +108,11 @@ export function QueuePage() {
                 </>
               );
               return (
-                <li key={r.id} className={`bb ${r.rahim ? 'tr hl' : ''}`} style={r.rahim ? { background: 'linear-gradient(90deg,rgba(62,155,87,.10),rgba(62,155,87,.03))' } : undefined}>
+                <motion.li layoutId={r.rahim && !desktop ? 'claim-0093' : undefined} key={r.id} className={`bb ${r.rahim ? 'tr hl' : ''}`} style={r.rahim ? { background: 'linear-gradient(90deg,rgba(62,155,87,.10),rgba(62,155,87,.03))' } : undefined}>
                   {r.rahim
                     ? <Link href="/insurer/claims/CLM-B27-0093/" className="col g6" style={{ padding: '14px 16px', minHeight: 44 }}>{body}</Link>
                     : <button type="button" className="col g6 w100" style={{ padding: '14px 16px', textAlign: 'left', minHeight: 44 }} onClick={open(r)}>{body}</button>}
-                </li>
+                </motion.li>
               );
             })}
           </ul>

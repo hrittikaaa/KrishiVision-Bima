@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { motion } from 'motion/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AiImage } from '@/components/ui/AiImage';
@@ -54,13 +55,13 @@ export function ClaimReview({ id }: { id: string }) {
   return (
     <div className="mx-auto w-full max-w-[1600px] px-3 pb-6 pt-3 md:px-4 lg:px-6">
       <div className="col g16">
-        <Reveal className="row between wrap g12">
+        <motion.div layoutId="claim-0093" className="row between wrap g12" style={{ borderRadius: 14 }}>
           <div className="col g4">
             <nav className="row g6 t-sm" aria-label="Breadcrumb"><Link href="/insurer/queue/" className="c-sky w6" style={{ minHeight: 32, display: 'inline-flex', alignItems: 'center' }}>Claims queue</Link><Icon name="chev-r" size="xs" className="faint" /><span className="mono w7" aria-current="page">CLM-B27-0093</span></nav>
             <div className="row g10 wrap"><h1 className="h1">Flash-flood claim · Rahim Uddin</h1><span className={`badge ${sm.badge}`} style={{ height: 28, fontSize: 13 }}><Icon name={sm.icon} />{sm.label}</span></div>
           </div>
           <span className="badge b-sky" style={{ height: 30 }}><Icon name="cpu" />{aiDone ? 'AI recommends: Approve (0.91)' : 'AI verification running…'}</span>
-        </Reveal>
+        </motion.div>
 
         <div className="flex flex-wrap items-start gap-4">
           <Reveal index={1} className="col g12 min-w-0 flex-[1_1_250px] lg:max-w-[300px]">

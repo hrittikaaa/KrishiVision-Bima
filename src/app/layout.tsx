@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import { DemoBar } from '@/components/shell/DemoBar';
+import { AppLayoutGroup } from '@/components/shell/AppLayoutGroup';
 import { DeepLinkSeed } from '@/components/shell/DeepLinkSeed';
 import { Toast } from '@/components/ui/Toast';
 import { fontBn, fontMono, fontSans } from '@/lib/fonts';
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
         <Suspense fallback={null}><DeepLinkSeed /></Suspense>
         <DemoBar />
-        {children}
+        <AppLayoutGroup>{children}</AppLayoutGroup>
         <Toast />
       </body>
     </html>

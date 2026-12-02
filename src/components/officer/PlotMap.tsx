@@ -78,7 +78,7 @@ export function PlotMap() {
         </Glass>
       </div>
 
-      <Glass className="col g12 absolute inset-x-0 bottom-0 px-4 pb-[18px] pt-2.5 lg:static lg:w-[380px] lg:flex-none lg:self-stretch lg:p-5" style={{ ['--lg-r' as string]: '26px 26px 0 0' }}>
+      <Glass layoutId="plot-card" className="col g12 absolute inset-x-0 bottom-0 px-4 pb-[18px] pt-2.5 lg:static lg:w-[380px] lg:flex-none lg:self-stretch lg:p-5" style={{ ['--lg-r' as string]: '26px 26px 0 0' }}>
         <span className="self-center lg:hidden" style={{ width: 40, height: 5, borderRadius: 9, background: 'var(--line-2)' }} aria-hidden />
         <div className="row between"><div className="col"><span className="h3">{reg.name}</span><span className="t-xs muted mono">PLT-SUN-JML-0431-A</span></div><span className={`badge ${h.status.badge}`}>{h.status.label}</span></div>
         <div className="grid3 g8">

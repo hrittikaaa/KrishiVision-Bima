@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -94,7 +95,7 @@ export function OfficerHome() {
                 const st = { padding: 12, minHeight: 60, textAlign: 'left' as const, background: '#fff' };
                 return (
                   <Reveal key={q.label} index={i + 4}>
-                    {q.href ? <Link href={q.href} className={cls} style={st}>{body}</Link> : <button type="button" className={`${cls} w100`} style={st} onClick={q.onClick}>{body}</button>}
+                    {q.href ? <motion.div layoutId={q.href === '/officer/plot/' ? 'plot-card' : undefined} style={{ borderRadius: 14 }}><Link href={q.href} className={cls} style={st}>{body}</Link></motion.div> : <button type="button" className={`${cls} w100`} style={st} onClick={q.onClick}>{body}</button>}
                   </Reveal>
                 );
               })}

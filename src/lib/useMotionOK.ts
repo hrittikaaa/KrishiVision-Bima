@@ -1,8 +1,20 @@
 'use client';
 
-import { useReducedMotion } from 'motion/react';
+import { useSyncExternalStore } from 'react';
 
-/** False when the user prefers reduced motion; every animation must check this. */
+const QUERY = '(prefers-reduced-motion: reduce)';
+
+function subscribe(cb: () => void) {
+  const m = window.matchMedia(QUERY);
+  m.addEventListener('change', cb);
+  return () => m.removeEventListener('change', cb);
+}
+
+/**
+ * False when the user prefers reduced motion; every animation must check this.
+ * The server snapshot is "motion OK" so hydration matches; the client re-renders right after if the user opted out.
+ */
 export function useMotionOK(): boolean {
-  return !useReducedMotion();
+  const reduce = useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => false);
+  return !reduce;
 }
