@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { PortfolioMap } from '@/components/mfi/PortfolioMap';
 
 export default function Page() {
-  return <PagePlaceholder title="Portfolio map" task="Task 10" />;
+  return <PortfolioMap />;
 }

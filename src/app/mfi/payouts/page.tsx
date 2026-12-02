@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { Payouts } from '@/components/mfi/Payouts';
 
 export default function Page() {
-  return <PagePlaceholder title="Payouts and recovery" task="Task 10" />;
+  return <Payouts />;
 }

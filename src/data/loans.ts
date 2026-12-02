@@ -20,6 +20,8 @@ export interface LoanRow {
   loan: number;
   claim: [label: string, badge: BadgeKind];
   rep: [label: string, badge: BadgeKind, icon: IconName];
+  /** Enrolled today through the field officer app. */
+  fresh?: boolean;
 }
 
 const DUE: LoanRow['rep'] = ['Due 30 May 2027', 'b-gray', 'calendar'];

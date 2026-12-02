@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { LoansTable } from '@/components/mfi/LoansTable';
 
 export default function Page() {
-  return <PagePlaceholder title="Insured loans" task="Task 10" />;
+  return <LoansTable />;
 }

@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { MfiOverview } from '@/components/mfi/Overview';
 
 export default function Page() {
-  return <PagePlaceholder title="Overview" task="Task 10" />;
+  return <MfiOverview />;
 }
