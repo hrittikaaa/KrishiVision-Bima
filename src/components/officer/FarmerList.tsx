@@ -19,9 +19,9 @@ export function FarmerList() {
   const [q, setQ] = useState('');
   const [rs, rb] = RAHIM_STATUS[stage];
   const rows = [
-    { id: 'rahim', ini: 'RU', name: 'Rahim Uddin', place: 'Shibpur, Fenarbak', plot: 'PLT-…0417-A', status: rs, badge: rb, photos: '4 of 4 photos', href: '/officer/timeline/' },
-    ...(reg.done ? [{ id: 'jahanara', ini: 'JB', name: reg.name, place: `${reg.village}, ${reg.union}`, plot: 'PLT-…0431-A', status: plot.saved ? 'Baseline photo due' : 'Plot boundary needed', badge: 'b-amber' as BadgeKind, photos: '0 of 4 photos', href: '/officer/timeline/' }] : []),
-    ...OFFICER_FARMERS.map((f) => ({ ...f, href: '' })),
+    { id: 'rahim', ini: 'RU', name: 'Rahim Uddin', place: 'Shibpur, Fenarbak', plot: 'PLT-…0417-A', status: rs, badge: rb, photos: '4 of 4 photos', href: '/officer/farmers/rahim/' },
+    ...(reg.done ? [{ id: 'jahanara', ini: 'JB', name: reg.name, place: `${reg.village}, ${reg.union}`, plot: 'PLT-…0431-A', status: plot.saved ? 'Baseline photo due' : 'Plot boundary needed', badge: 'b-amber' as BadgeKind, photos: '0 of 4 photos', href: '/officer/farmers/jahanara/' }] : []),
+    ...OFFICER_FARMERS.map((f) => ({ ...f, href: `/officer/farmers/${f.id}/` })),
   ].filter((f) => !q.trim() || `${f.name} ${f.place} ${f.plot}`.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (

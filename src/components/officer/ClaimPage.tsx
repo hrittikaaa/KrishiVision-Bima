@@ -131,6 +131,7 @@ function ClaimStatus() {
             })}
           </ol>
         </div>
+        {stage === 'human' && <Link href="/officer/revisit/" className="btn btn-amber btn-block"><Icon name="user" />Open the re-visit task</Link>}
         <Link href="/officer/timeline/" className="btn btn-outline btn-block"><Icon name="timeline" />View plot photo timeline</Link>
       </div>
     </div>

@@ -98,6 +98,7 @@ export function RegisterWizard() {
             <h2 className="h2">{reg.name} is enrolled</h2>
             <p className="t-sm muted">Policy <span className="mono">KVB-POL-B27-00431</span> is bundled with loan <span className="mono">HU-JML-AG-25-1203</span>. {online ? 'Synced to the insurer and the MFI.' : 'Saved on this phone — it will sync when online.'}</p>
             <Link href="/officer/plot/" className="btn btn-primary btn-block"><Icon name="map" />Register plot boundary</Link>
+            <Link href="/officer/register/success/" className="btn btn-outline btn-block"><Icon name="file-text" />View policy certificate</Link>
           </div>
         )}
 

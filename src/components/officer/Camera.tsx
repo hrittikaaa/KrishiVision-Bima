@@ -11,7 +11,7 @@ import { useMotionOK } from '@/lib/useMotionOK';
 import { useDemo } from '@/store/demo';
 
 const STAGE_IMG: Record<string, Img> = { transplanting: IMG.t1, tillering: IMG.t2, flowering: IMG.t3, preharvest: IMG.t4, damage: IMG.flood };
-const BACK: Record<string, string> = { home: '/officer/', claim: '/officer/claim/', plot: '/officer/plot/', timeline: '/officer/timeline/', capture: '/officer/' };
+const BACK: Record<string, string> = { home: '/officer/', claim: '/officer/claim/', plot: '/officer/plot/', timeline: '/officer/timeline/', revisit: '/officer/revisit/', capture: '/officer/' };
 const LIVE5 = [['Sharp', 'focus'], ['Light', 'sun'], ['Field', 'image'], ['Marker', 'flag'], ['GPS', 'pin']] as const;
 
 export function Camera() {
@@ -32,7 +32,7 @@ export function Camera() {
 
   const use = () => {
     usePhoto(cur.label);
-    router.push(cap.stage === 'damage' ? '/officer/claim/' : '/officer/timeline/');
+    router.push(cap.from === 'revisit' ? '/officer/revisit/' : cap.stage === 'damage' ? '/officer/claim/' : '/officer/timeline/');
   };
 
   const ResultCard = result && (
