@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { FarmerHome } from '@/components/farmer/FarmerHome';
 
 export default function Page() {
-  return <PagePlaceholder title="Home" task="Task 11" />;
+  return <FarmerHome />;
 }

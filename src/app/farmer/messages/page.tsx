@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { Messages } from '@/components/farmer/Messages';
 
 export default function Page() {
-  return <PagePlaceholder title="Messages" task="Task 11" />;
+  return <Messages />;
 }

@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { PolicyPage } from '@/components/farmer/PolicyPage';
 
 export default function Page() {
-  return <PagePlaceholder title="Policy" task="Task 11" />;
+  return <PolicyPage />;
 }

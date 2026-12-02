@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { ClaimPayout } from '@/components/farmer/ClaimPayout';
 
 export default function Page() {
-  return <PagePlaceholder title="Claim and payout" task="Task 11" />;
+  return <ClaimPayout />;
 }
