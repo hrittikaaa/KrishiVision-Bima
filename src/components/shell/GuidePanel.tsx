@@ -44,7 +44,7 @@ export function GuidePanel({ onDone }: { onDone?: () => void }) {
         <p className="label !text-[rgba(255,255,255,0.8)]">Guided demo · step {g.step}</p>
         <h3 className="h3 mt-1">{g.title}</h3>
         <p className="mt-1 text-[13.5px] leading-snug text-[rgba(255,255,255,0.9)]">{g.text}</p>
-        <div className="mt-3"><GuideCta size="btn" onDone={onDone} /></div>
+        <div className="mt-3 flex flex-wrap gap-2"><GuideCta size="btn" onDone={onDone} />{(stage === 'paid' || stage === 'rejected') && <Link href="/demo/summary/" onClick={onDone} className="btn btn-glass">View demo summary</Link>}</div>
       </div>
       <ol className="flex items-center gap-1.5" aria-label="Claim progress">
         {progress.map((p) => (
