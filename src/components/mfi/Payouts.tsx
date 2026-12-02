@@ -50,7 +50,7 @@ export function Payouts() {
           <div className="row between wrap g12 tint r-l" style={{ padding: '14px 16px' }}>
             <span className="t-sm" role="status">{w.note}</span>
             {w.canSettle && <button type="button" className="btn btn-primary" onClick={settle} disabled={paying}><Icon name={paying ? 'refresh' : 'repay'} className={paying ? 'spin' : ''} />{paying ? 'Processing settlement…' : 'Settle loan & release bKash payout'}</button>}
-            {w.paid && <Link href="/farmer/messages/" className="btn btn-outline"><Icon name="smartphone-sms" />See farmer&apos;s Bangla SMS</Link>}
+            {w.paid && <span className="row g8 wrap"><Link href="/mfi/payouts/receipt/" className="btn btn-ghost"><Icon name="file-text" />Settlement receipt</Link><Link href="/farmer/messages/" className="btn btn-outline"><Icon name="smartphone-sms" />See farmer&apos;s Bangla SMS</Link></span>}
           </div>
           <span className="t-xs faint">Amounts beyond the Tk 25,000 loan (sum insured, service charge, payout factor) are illustrative demo figures.</span>
         </Reveal>
