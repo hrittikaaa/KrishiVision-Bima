@@ -75,6 +75,9 @@ export const RAIL_NAV: Record<Workspace, NavItem[]> = {
     { href: '/insurer/', label: 'Overview', icon: 'grid' },
     { href: '/insurer/queue/', label: 'Claims queue', icon: 'list', badge: 'awaiting' },
     { href: '/insurer/claims/CLM-B27-0093/', label: 'Claim review · 0093', icon: 'file-text', needsSync: true, match: '/insurer/claims/' },
+    { href: '/insurer/policies/', label: 'Policies', icon: 'shield' },
+    { href: '/insurer/assessments/', label: 'Assessments', icon: 'user' },
+    { href: '/insurer/reports/', label: 'Reports', icon: 'bar' },
   ],
   mfi: [
     { href: '/mfi/', label: 'Overview', icon: 'grid' },
@@ -82,6 +85,8 @@ export const RAIL_NAV: Record<Workspace, NavItem[]> = {
     { href: '/mfi/loans/', label: 'Insured loans', icon: 'users' },
     { href: '/mfi/payouts/', label: 'Payouts & recovery', icon: 'repay', badge: 'payouts' },
     { href: '/mfi/risk/', label: 'Risk analytics', icon: 'trend' },
+    { href: '/mfi/enrolments/', label: 'New enrolments', icon: 'user-plus' },
+    { href: '/mfi/reports/', label: 'Reports', icon: 'bar' },
   ],
 };
 

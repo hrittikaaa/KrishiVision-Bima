@@ -50,6 +50,7 @@ export function DecisionPanel() {
             </div>
             <div className="row g8 wrap">
               <span className="badge b-gray" style={{ height: 28 }}>AI recommended: Approve (0.91)</span>
+              <Link href="/insurer/claims/CLM-B27-0093/decision/" className="btn btn-sm btn-ghost"><Icon name="file-text" size="s" />Decision letter</Link>
               <Link href={approvedish ? '/mfi/payouts/' : '/farmer/messages/'} className="btn btn-sm btn-outline">{approvedish ? 'Continue in MFI workspace' : "See the farmer's notice"}<Icon name="arrow-r" size="s" /></Link>
             </div>
           </div>
