@@ -12,7 +12,7 @@ export const viewport: Viewport = { themeColor: '#1F4D3A', width: 'device-width'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fontSans.variable} ${fontBn.variable} ${fontMono.variable}`}>
-      <body>{children}</body>
+      <body className="kv">{children}</body>
     </html>
   );
 }

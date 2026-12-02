@@ -1,1 +1,45 @@
 @import 'tailwindcss';
+@import '../styles/kvb.css' layer(components);
+@import '../styles/glass.css' layer(components);
+
+/* Tailwind theme mapped to the kvb.css tokens (single source of truth: :root in kvb.css). */
+@theme inline {
+  --color-forest: var(--forest);
+  --color-forest-2: var(--forest-2);
+  --color-forest-3: var(--forest-3);
+  --color-leaf: var(--leaf);
+  --color-leaf-t: var(--leaf-t);
+  --color-leaf-50: var(--leaf-50);
+  --color-sage: var(--sage);
+  --color-sage-2: var(--sage-2);
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-sky: var(--sky);
+  --color-sky-t: var(--sky-t);
+  --color-sky-50: var(--sky-50);
+  --color-amber: var(--amber);
+  --color-amber-t: var(--amber-t);
+  --color-amber-50: var(--amber-50);
+  --color-coral: var(--coral);
+  --color-coral-t: var(--coral-t);
+  --color-coral-50: var(--coral-50);
+  --radius-s: var(--r-s);
+  --radius-m: var(--r-m);
+  --radius-l: var(--r-l);
+  --radius-xl: var(--r-xl);
+  --shadow-1: var(--sh-1);
+  --shadow-2: var(--sh-2);
+  --shadow-3: var(--sh-3);
+  --ease-kv: var(--ease);
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+}
