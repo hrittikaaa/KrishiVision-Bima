@@ -9,7 +9,7 @@ import { IMG, LOGO } from '@/data/images';
 
 const ROLES: { href: string; icon: IconName; title: string; device: string; text: string }[] = [
   { href: '/officer/', icon: 'camera', title: 'Field Officer', device: 'Phone · works offline', text: 'Register farmers, walk plot boundaries and take quality-checked crop photos.' },
-  { href: '/farmer/', icon: 'user', title: 'Farmer', device: 'Phone · Bangla first', text: 'See policy status, claim progress and the Bangla SMS in plain language.' },
+  { href: '/farmer/welcome/', icon: 'user', title: 'Farmer', device: 'Phone · Bangla first', text: 'See policy status, claim progress and the Bangla SMS in plain language.' },
   { href: '/insurer/', icon: 'shield', title: 'Insurer', device: 'Desktop dashboard', text: 'Review the evidence and AI recommendation, then decide. A human always decides.' },
   { href: '/mfi/', icon: 'bank', title: 'MFI Head Office', device: 'Desktop dashboard', text: 'Track the loan book, flood exposure and loan-first payouts.' },
 ];

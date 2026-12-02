@@ -68,6 +68,8 @@ export const RAIL_NAV: Record<Workspace, NavItem[]> = {
     { href: '/farmer/policy/', label: 'Policy', labelBn: 'বীমা', icon: 'shield' },
     { href: '/farmer/claim/', label: 'Claim & payout', labelBn: 'দাবি ও টাকা', icon: 'wallet' },
     { href: '/farmer/messages/', label: 'Messages', labelBn: 'বার্তা', icon: 'msg' },
+    { href: '/farmer/photos/', label: 'Crop photos', labelBn: 'ফসলের ছবি', icon: 'image' },
+    { href: '/farmer/help/', label: 'Help', labelBn: 'সাহায্য', icon: 'info' },
   ],
   insurer: [
     { href: '/insurer/', label: 'Overview', icon: 'grid' },
