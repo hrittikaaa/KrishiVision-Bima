@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { RegisterWizard } from '@/components/officer/RegisterWizard';
 
 export default function Page() {
-  return <PagePlaceholder title="Register farmer" task="Task 8" />;
+  return <RegisterWizard />;
 }

@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { Timeline } from '@/components/officer/Timeline';
 
 export default function Page() {
-  return <PagePlaceholder title="Growth timeline" task="Task 8" />;
+  return <Timeline />;
 }

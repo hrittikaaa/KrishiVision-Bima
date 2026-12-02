@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { PlotMap } from '@/components/officer/PlotMap';
 
 export default function Page() {
-  return <PagePlaceholder title="Plot boundary" task="Task 8" />;
+  return <PlotMap />;
 }

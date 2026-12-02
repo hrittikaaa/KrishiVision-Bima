@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { OfficerHome } from '@/components/officer/OfficerHome';
 
 export default function Page() {
-  return <PagePlaceholder title="Field Officer" task="Task 8" />;
+  return <OfficerHome />;
 }

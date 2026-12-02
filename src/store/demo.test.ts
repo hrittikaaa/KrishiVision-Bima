@@ -208,3 +208,31 @@ describe('capture and plot', () => {
     expect(get().plotAction()).toBe('capture');
   });
 });
+
+describe('openCapture', () => {
+  it('opens the camera live on the chosen stage and remembers where to return', () => {
+    get().patch({ cap: { ...get().cap, st: 'fail' } });
+    get().openCapture('transplanting', 'plot');
+    expect(get().cap).toMatchObject({ stage: 'transplanting', st: 'live', from: 'plot' });
+  });
+  it('keeps the current stage when none is given', () => {
+    get().openCapture(null, 'home');
+    expect(get().cap).toMatchObject({ stage: 'damage', st: 'live', from: 'home' });
+  });
+});
+
+describe('enrol', () => {
+  it('marks the farmer enrolled, resets the plot flow and toasts', () => {
+    get().patch({ plot: { ...get().plot, pts: 4, stick: true, saved: true } });
+    get().enrol();
+    expect(get().reg.done).toBe(true);
+    expect(get().plot).toMatchObject({ pts: 0, stick: false, saved: false });
+    expect(get().toast?.m).toBe('Jahanara Begum enrolled · policy bundled with the crop loan');
+    expect(get().queue).toEqual([]);
+  });
+  it('queues the enrolment on the phone when offline', () => {
+    get().hydrate({ offline: true });
+    get().enrol();
+    expect(get().queue.at(-1)).toMatchObject({ t: 'Farmer enrolment', sub: 'Jahanara Begum · KVB-POL-B27-00431', size: '3 KB' });
+  });
+});

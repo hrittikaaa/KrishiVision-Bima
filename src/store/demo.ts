@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { CaptureStage } from '@/data/farmers';
 import { seed, type Decision, type DemoData, type SeedParams, type ToastKind } from '@/lib/seed';
 import type { Lang } from '@/lib/types';
 
@@ -21,6 +22,10 @@ export interface DemoActions {
   submitClaim: () => void;
   doSync: () => void;
   toggleOnline: () => void;
+  /** Opens the camera live on `stage` (or the current one) and remembers the screen to return to. */
+  openCapture: (stage: CaptureStage | null, from: string) => void;
+  /** Final registration step: enrol the farmer (queued on the phone when offline). */
+  enrol: () => void;
   shoot: () => void;
   usePhoto: (label: string) => void;
   walk: () => void;
@@ -106,6 +111,16 @@ export const useDemo = create<DemoData & DemoActions>()((set, get) => {
       } else {
         toast('Offline mode (simulated). Keep working — nothing is lost.', 'warn');
       }
+    },
+
+    openCapture: (stage, from) => set((s) => ({ cap: { ...s.cap, stage: stage ?? s.cap.stage, st: 'live', from } })),
+
+    enrol: () => {
+      const s = get();
+      const patch: Partial<DemoData> = { reg: { ...s.reg, done: true }, plot: { pts: 0, stick: false, saved: false, mode: 'sat', walking: false } };
+      if (!s.online) patch.queue = [...s.queue, { icon: 'user-plus', t: 'Farmer enrolment', sub: `${s.reg.name} · KVB-POL-B27-00431`, size: '3 KB' }];
+      set(patch);
+      toast(`${s.reg.name} enrolled · policy bundled with the crop loan`, 'ok');
     },
 
     shoot: () => {

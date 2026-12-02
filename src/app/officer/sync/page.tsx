@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { SyncQueue } from '@/components/officer/SyncQueue';
 
 export default function Page() {
-  return <PagePlaceholder title="Sync queue" task="Task 8" />;
+  return <SyncQueue />;
 }
