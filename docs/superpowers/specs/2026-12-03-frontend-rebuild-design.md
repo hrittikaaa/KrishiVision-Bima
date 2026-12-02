@@ -11,6 +11,10 @@ Farmer, Insurer, MFI Head Office. Judges must be able to run the whole flow from
 - Same design language as `kvb.css` (all tokens, radii, shadows, `--ease`, components) plus liquid glass and motion.
 - Every prototype screen, state, copy string and demo value, with the content corrections (Sentinel-1 about
   -19.4 dB; Sentinel-2 NDVI labelled "secondary signal (cloud-limited)").
+- Beyond the prototype's 18 screens, add the pages an end-to-end demo needs (user request, 2026-12-03): landing/role
+  chooser (no auth), about, demo summary, 404; officer profile/farmer detail/enrolment success/re-visit/alerts;
+  farmer welcome/photo record/help; insurer policies/assessments/decision letter/reports; MFI enrolments/payout
+  receipt/reports. All stage-aware, mock data, no new claim states.
 - Real responsive layouts per role (mobile-first: Officer, Farmer; desktop-first: Insurer, MFI), not scaled screens.
 - `npm run build` produces `out/`; no network calls; WCAG AA; reduced-motion respected.
 
