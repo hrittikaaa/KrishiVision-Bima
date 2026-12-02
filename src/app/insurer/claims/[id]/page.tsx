@@ -1,10 +1,11 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { ClaimReview } from '@/components/insurer/ClaimReview';
 import { CLAIM_ROWS, RAHIM_ID } from '@/data/claims';
 
 export function generateStaticParams() {
   return [RAHIM_ID, ...CLAIM_ROWS.map((r) => r.id)].map((id) => ({ id }));
 }
 
-export default function Page() {
-  return <PagePlaceholder title="Claim review" task="Task 9" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <ClaimReview id={id} />;
 }

@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { InsurerOverview } from '@/components/insurer/Overview';
 
 export default function Page() {
-  return <PagePlaceholder title="Overview" task="Task 9" />;
+  return <InsurerOverview />;
 }

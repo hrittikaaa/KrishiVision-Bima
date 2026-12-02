@@ -16,7 +16,7 @@ export function DCard({ title, sub, foot, children, className = '', menu = true 
         </div>
         {menu && (
           <button type="button" className="kebab" aria-label={`${title} options`} onClick={() => toast('Demo: card menu (export, pin, full screen) is not connected in the prototype', 'ok')}>
-            <Icon name="sliders" size="s" />
+            <Icon name="more-v" size="s" />
           </button>
         )}
       </div>

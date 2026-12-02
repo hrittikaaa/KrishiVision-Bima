@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/shell/PagePlaceholder';
+import { QueuePage } from '@/components/insurer/QueuePage';
 
 export default function Page() {
-  return <PagePlaceholder title="Claims queue" task="Task 9" />;
+  return <QueuePage />;
 }
