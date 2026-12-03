@@ -12,7 +12,7 @@ import { insuranceFor, loanNum } from '@/lib/officer';
 import { tk } from '@/lib/format';
 import { useDemo } from '@/store/demo';
 
-const wrap = 'mx-auto w-full max-w-[920px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6';
+const wrap = 'page [--pw:920px]';
 const row = (k: string, v: string) => <div key={k} className="row between g12 bb" style={{ padding: '11px 14px' }}><dt className="t-sm muted">{k}</dt><dd className="t-sm w7 m-0" style={{ textAlign: 'right' }}>{v}</dd></div>;
 
 const SEEDED: Record<string, { name: string; ini: string; place: string; plot: string; policy: string; loan: number; phone: string; photos: number; status: string }> = {

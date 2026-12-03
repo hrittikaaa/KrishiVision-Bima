@@ -5,7 +5,7 @@ import { WORKSPACES } from '@/lib/types';
 
 export default function NotFound() {
   return (
-    <main id="main" className="mx-auto w-full max-w-[640px] px-4 py-16">
+    <main id="main" className="page [--pw:640px]">
       <div className="card p24 col center g12" style={{ textAlign: 'center' }}>
         <span className="icbox icbox-l tint-amber c-amber"><Icon name="map" size="l" /></span>
         <h1 className="h2">This page isn&apos;t in the demo</h1>

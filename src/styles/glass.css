@@ -102,3 +102,8 @@
   .lg-i, .lg-glow { transition: none !important; }
   .lg-i:hover, .lg-i:active { transform: none !important; }
 }
+
+/* fully opaque bars: sticky chrome must never show scrolled content through it */
+.lg.lg-solid { --lg-bg1: rgb(255, 255, 255); --lg-bg2: rgb(252, 251, 247); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lg-dark.lg-solid { --lg-bg1: rgb(20, 36, 30); --lg-bg2: rgb(15, 30, 25); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lg-forest.lg-solid { --lg-bg1: rgb(31, 77, 58); --lg-bg2: rgb(22, 58, 44); -webkit-backdrop-filter: none; backdrop-filter: none; }

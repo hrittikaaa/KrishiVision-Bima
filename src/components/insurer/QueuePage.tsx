@@ -36,7 +36,7 @@ export function QueuePage() {
   const open = (r: ClaimRow) => (r.rahim ? undefined : () => pushToast('Demo: full evidence is seeded for CLM-B27-0093 (Rahim Uddin) only', 'warn'));
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-3 pb-6 pt-3 md:px-4 lg:px-6">
+    <div className="page">
       <PageHeader kicker="Boro 2027" title="Claims queue" sub="AI scores are simulated · the final decision is always made by a reviewer" cta={synced(stage) ? { label: 'Review CLM-B27-0093', href: '/insurer/claims/CLM-B27-0093/' } : { label: 'Back to overview', href: '/insurer/' }} />
       <div className="col g16 mt-4">
         <Reveal className="dcard col g12" >
@@ -60,7 +60,7 @@ export function QueuePage() {
           </div>
         </Reveal>
 
-        <DCard title="Claims" sub={`${shown.length} shown · ${awaiting} awaiting a decision`} className="!gap-0 !p-0 overflow-hidden">
+        <DCard title="Claims" sub={`${shown.length} shown · ${awaiting} awaiting a decision`} flush>
           {/* desktop: sticky-header table */}
           <div className="hidden max-h-[68vh] overflow-auto lg:block">
             <table className="tbl" style={{ minWidth: 1080 }}>

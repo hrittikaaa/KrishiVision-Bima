@@ -14,7 +14,7 @@ import { loansFor } from '@/lib/mfi';
 import { gate } from '@/lib/pages';
 import { useDemo } from '@/store/demo';
 
-const wrap = 'mx-auto w-full max-w-[1600px] px-3 pb-6 pt-3 md:px-4 lg:px-6';
+const wrap = 'page';
 
 export function Policies() {
   const { stage, reg, online } = useDemo();
@@ -25,7 +25,7 @@ export function Policies() {
     <div className={wrap}>
       <PageHeader kicker="Boro 2027" title="Policies" sub="Policy register · illustrative sums insured" />
       <div className="mt-4">
-        <DCard title="Active policies" sub={`${rows.length} of 2,846 shown (demo sample)`} className="!gap-0 !p-0 overflow-hidden" menu={false}>
+        <DCard title="Active policies" sub={`${rows.length} of 2,846 shown (demo sample)`} flush menu={false}>
           <div className="hidden max-h-[68vh] overflow-auto lg:block">
             <table className="tbl" style={{ minWidth: 900 }}>
               <thead><tr><th>Policy ID</th><th>Farmer</th><th>Location</th><th style={{ textAlign: 'right' }}>Sum insured</th><th style={{ textAlign: 'right' }}>Premium</th><th>Status</th><th>Claim</th></tr></thead>
@@ -86,7 +86,7 @@ export function DecisionLetter({ id }: { id: string }) {
   const approved = stage !== 'rejected';
   const audit = [['12 Apr 2027, 09:48', 'Claim received from field officer Nasrin Akter'], ['12 Apr 2027, 09:55', 'AI verification complete · confidence 0.91 · recommends approval'], ['14 Apr 2027, 11:06', `${approved ? 'Approved' : 'Rejected'} by Farhana Islam${approved ? ' · Tk 30,000' : ` · reason: ${decided || 'not given'}`}`], ['14 Apr 2027, 11:06', approved ? 'MFI notified to settle the loan first; farmer notified by Bangla SMS and voice' : 'Farmer notified by Bangla SMS with the reason']];
   return (
-    <div className="mx-auto w-full max-w-[860px] px-3 pb-8 pt-3 md:px-4">
+    <div className="page [--pw:860px]">
       <nav className="row g6 t-sm" aria-label="Breadcrumb"><Link href={`/insurer/claims/${RAHIM_ID}/`} className="c-sky w6" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Claim review</Link><Icon name="chev-r" size="xs" className="faint" /><span className="w7" aria-current="page">Decision letter</span></nav>
       <Reveal className="card p24 col g16 mt-3">
         <div className="col g16">
@@ -112,7 +112,7 @@ export function InsurerReports() {
       <div className="mt-4 grid gap-4 md:grid-cols-3">
         {[['Claims decided', '172', 'of 213 submitted'], ['Approval rate', '75%', 'human reviewers decide every claim'], ['Median time to decision', '2.4 days', '−2.4 d vs early season']].map(([l, v, s], i) => <Reveal key={l} index={i} className="dcard"><div className="col g4"><span className="t-sm w7 muted">{l}</span><span className="kpi" style={{ fontSize: 28 }}>{v}</span><span className="t-xs faint">{s}</span></div></Reveal>)}
       </div>
-      <div className="mt-4"><DCard title="By district" sub="Claims, approvals and median decision time" className="!gap-0 !p-0 overflow-hidden" menu={false}>
+      <div className="mt-4"><DCard title="By district" sub="Claims, approvals and median decision time" flush menu={false}>
         <div className="overflow-auto"><table className="tbl" style={{ minWidth: 560 }}><thead><tr><th>District</th><th style={{ textAlign: 'right' }}>Claims</th><th style={{ textAlign: 'right' }}>Approved</th><th style={{ textAlign: 'right' }}>Median time</th></tr></thead><tbody>{rows.map(([d, c, a, t]) => <tr key={d}><td className="w6">{d}</td><td className="num" style={{ textAlign: 'right' }}>{c}</td><td className="num" style={{ textAlign: 'right' }}>{a}</td><td className="num" style={{ textAlign: 'right' }}>{t}</td></tr>)}</tbody></table></div>
       </DCard></div>
     </div>

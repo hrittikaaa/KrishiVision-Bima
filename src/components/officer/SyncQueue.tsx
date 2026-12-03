@@ -16,7 +16,7 @@ export function SyncQueue() {
   const title = syncing ? 'Syncing…' : online ? (queue.length ? 'Ready to sync' : 'All work is synced') : 'Working offline';
   const text = online ? (queue.length ? 'Connection restored. Pending items upload now.' : `Last successful sync at ${lastSync} today.`) : 'Everything you capture is stored on this phone and uploads automatically when the network returns.';
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6">
+    <div className="page">
       <PageHeader desktopOnly kicker="Offline support" title="Sync queue" />
       <div className="col g14 lg:mt-4 lg:grid lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <div className="col g14">

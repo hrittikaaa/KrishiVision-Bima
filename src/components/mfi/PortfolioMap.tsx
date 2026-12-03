@@ -26,6 +26,7 @@ export function PortfolioMap() {
   const [status, setStatus] = useState('all');
   const [risk, setRisk] = useState('all');
   const [sel, setSel] = useState<Selection>(null);
+  const [legend, setLegend] = useState(false);
   const [lay, setLay] = useState<Record<Layer, boolean>>({ exp: true, flood: true, claims: true, hot: true });
   const synced = stage !== 'none' && stage !== 'queued' ? 1 : 0;
 
@@ -60,7 +61,7 @@ export function PortfolioMap() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-0 pb-6 pt-3 md:px-4 lg:px-6">
+    <div className="page max-md:!px-0">
       <div className="px-3 md:px-0"><PageHeader kicker="Exposure & risk" title="Portfolio map" sub="Select an upazila or union marker to inspect exposure" cta={{ label: 'Risk analytics', href: '/mfi/risk/' }} /></div>
       <div className="col g14 mt-4">
         <Reveal className="dcard !flex-row flex-wrap items-center gap-2.5 !p-3 mx-3 md:mx-0">
@@ -70,8 +71,8 @@ export function PortfolioMap() {
             {LAYERS.map(([k, label, icon]) => <button key={k} type="button" className={`chip chip-s ${lay[k] ? 'on' : ''}`} aria-pressed={lay[k]} onClick={() => setLay({ ...lay, [k]: !lay[k] })}><Icon name={icon} size="xs" />{label}</button>)}
           </div>
         </Reveal>
-        <div className="flex flex-wrap items-start gap-3.5">
-          <div className="card rel min-w-0 flex-[999_1_560px] overflow-hidden !rounded-none md:!rounded-[20px]">
+        <div className="flex flex-wrap items-start gap-3.5" style={{ ['--map-h' as string]: 'clamp(420px, 88vh, 860px)' }}>
+          <div className="card rel min-w-0 flex-[999_1_560px] overflow-hidden !rounded-none md:!rounded-[20px]" style={{ maxWidth: 'calc(var(--map-h) * 4 / 3)' }}>
             {!sun ? (
               <div className="col center g8 p28" style={{ textAlign: 'center', minHeight: 420 }}>
                 <span className="icbox tint"><Icon name="map" /></span><h2 className="h3">{district} portfolio map</h2>
@@ -102,23 +103,35 @@ export function PortfolioMap() {
                   {lay.claims && UNI.filter((u) => risk === 'all' || u.risk === 'high').map((u) => {
                     const claims = (u.claims + (u.name === 'Fenarbak' ? synced : 0)) * sFactor;
                     const on = sel?.kind === 'union' && sel.name === u.name;
-                    return <circle key={u.name} cx={u.x} cy={u.y} r={unionRadius(claims)} fill={u.risk === 'high' ? '#D9614C' : u.risk === 'medium' ? '#D69A22' : '#7C8792'} fillOpacity={0.82} stroke={on ? '#14202B' : '#FFFFFF'} strokeWidth={on ? 5 : 3} onClick={() => setSel({ kind: 'union', name: u.name })} style={{ cursor: 'pointer' }} role="button" aria-label={`${u.name} union, ${Math.round(claims)} claims`} tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSel({ kind: 'union', name: u.name }); }} />;
+                    const pick = () => setSel({ kind: 'union', name: u.name });
+                    const r = unionRadius(claims);
+                    return (
+                      <g key={u.name} onClick={pick} style={{ cursor: 'pointer' }} role="button" aria-label={`${u.name} union, ${Math.round(claims)} claims`} tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') pick(); }}>
+                        {/* Invisible hit area: markers render at 4-13px on a phone, far below a usable touch target. */}
+                        <circle cx={u.x} cy={u.y} r={Math.max(r, 36)} fill="transparent" />
+                        <circle cx={u.x} cy={u.y} r={r} fill={u.risk === 'high' ? '#D9614C' : u.risk === 'medium' ? '#D69A22' : '#7C8792'} fillOpacity={0.82} stroke={on ? '#14202B' : '#FFFFFF'} strokeWidth={on ? 5 : 3} pointerEvents="none" />
+                      </g>
+                    );
                   })}
                   {lay.hot && <g pointerEvents="none"><circle cx={430} cy={470} r={30} fill="none" stroke="#D9614C" strokeWidth={3} className="blink" /><circle cx={250} cy={420} r={26} fill="none" stroke="#D9614C" strokeWidth={3} className="blink" /></g>}
                 </svg>
                 <span className="ai-tag" style={{ right: 10, left: 'auto' }}>AI-generated illustration</span>
                 {desktop && panel && <Glass className="absolute right-3.5 top-3.5 w-[290px] p-4" style={{ ['--lg-r' as string]: '20px' }}>{panel}</Glass>}
-                <Glass className="absolute bottom-3.5 left-3.5 col g6 max-w-[260px] px-3.5 py-3" style={{ ['--lg-r' as string]: '14px' }}>
-                  <span className="label">Legend</span>
+                {legend ? (
+                  <Glass className="absolute bottom-3.5 left-3.5 col g6 max-w-[260px] px-3.5 py-3" style={{ ['--lg-r' as string]: '14px' }} id="map-legend">
+                    <span className="row between g8"><span className="label">Legend</span><button type="button" className="kebab !h-7 !w-7" aria-label="Hide legend" onClick={() => setLegend(false)}><Icon name="x" size="xs" /></button></span>
                   <span className="row g4">{['#EEF3E6', '#CFE3C4', '#9CC79B', '#5FA06E', '#2C6E4A'].map((c) => <span key={c} className="legend-sw" style={{ background: c }} />)}<span className="t-xs muted" style={{ marginLeft: 6 }}>Loan exposure, low → high</span></span>
                   <span className="row g8 t-xs"><span className="legend-sw hatch" />Flood extent, 11–12 Apr (simulated)</span>
                   <span className="row g8 t-xs"><span className="dot" style={{ width: 12, height: 12, background: '#D9614C' }} />Union claims · size = count, colour = risk</span>
                   <span className="t-xs faint">Schematic boundaries, not survey-accurate.</span>
-                </Glass>
+                  </Glass>
+                ) : (
+                  <button type="button" className="btn btn-sm btn-white abs shadow-[var(--sh-2)]" style={{ left: 14, bottom: 14 }} aria-expanded={false} aria-controls="map-legend" onClick={() => setLegend(true)}><Icon name="info" size="s" />Legend</button>
+                )}
               </div>
             )}
           </div>
-          <div className="col g10 min-w-0 flex-[1_1_280px] px-3 md:px-0 lg:max-w-[360px]">
+          <div className="col g10 min-w-0 flex-[1_1_280px] px-3 md:px-0">
             <div className="card p16 col g4">
               <h2 className="h3" style={{ marginBottom: 6 }}>Highest exposure</h2>
               {rank.map((r, i) => (

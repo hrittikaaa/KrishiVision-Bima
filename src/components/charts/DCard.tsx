@@ -5,10 +5,10 @@ import { Icon } from '@/components/ui/Icon';
 import { useDemo } from '@/store/demo';
 
 /** Solid dashboard card (charts, tables and figures stay on opaque surfaces for legibility). */
-export function DCard({ title, sub, foot, children, className = '', menu = true }: { title: string; sub?: string; foot?: string; children: ReactNode; className?: string; menu?: boolean }) {
+export function DCard({ title, sub, foot, children, className = '', menu = true, flush = false }: { title: string; sub?: string; foot?: string; children: ReactNode; className?: string; menu?: boolean; flush?: boolean }) {
   const toast = useDemo((s) => s.pushToast);
   return (
-    <section className={`dcard ${className}`} aria-label={title}>
+    <section className={`dcard ${flush ? 'dcard-flush' : ''} ${className}`} aria-label={title}>
       <div className="dcard-h">
         <div className="min-w-0">
           <h3 className="dcard-t">{title}</h3>

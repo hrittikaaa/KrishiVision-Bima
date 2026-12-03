@@ -39,7 +39,7 @@ export function InsurerOverview() {
   const pipe = [['Photo quality gate', 97], ['Same-plot check', 93], ['Damage classified', 88], ['Satellite consistent', 84], ['Auto-recommended', 71]]
     .map(([label, p], i) => ({ label: label as string, v: `${p}%`, pct: p as number, color: i < 2 ? '#1F4D3A' : i < 4 ? '#3E9B57' : '#2E8FB8' }));
   const area = areaData({
-    title: 'Claim processing performance', gid: 'kvAreaIns', color: '#2E8FB8', aria: 'Median processing time fell from 4.8 to 2.4 days while weekly claims rose to 102',
+    title: 'Claim processing performance', gid: 'kvAreaIns', color: '#2E8FB8', name: 'Median days to decision', aria: 'Median processing time fell from 4.8 to 2.4 days while weekly claims rose to 102',
     labels: ['1 Mar', '8 Mar', '15 Mar', '22 Mar', '29 Mar', '5 Apr'], vals: [4.8, 4.1, 3.6, 3.2, 2.9, 2.4], max: 6, ticks: [0, 2, 4, 6], tickFmt: (t) => `${t} d`,
     bars: [6, 9, 14, 22, 61, 102], barMax: 110, callout: '2.4 days', legend: [{ style: 'background: #2E8FB8; height: 4px', label: 'Median days' }, { style: 'background: #DCE7DE', label: 'Claims received' }],
   });
@@ -50,7 +50,7 @@ export function InsurerOverview() {
   const activity = insurerActivity(stage);
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-3 pb-6 pt-3 md:px-4 lg:px-6">
+    <div className="page">
       <PageHeader kicker="Claims command centre" title="Overview" sub="Wed, 14 Apr 2027 · flash-flood event in Sunamganj and Netrokona haors since 11 Apr" cta={{ label: 'Open claims queue', href: '/insurer/queue/' }} />
       <p className="t-xs faint mt-1">All figures are demo data, not real statistics. {awaitingCount(stage)} claims need a decision.</p>
 

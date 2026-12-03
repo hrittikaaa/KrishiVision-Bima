@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaData, donutData, ringData, spark, vbarData } from './builders';
+import { areaData, donutData, niceTicks, ringData, spark, trendData, vbarData } from './builders';
 
 describe('spark', () => {
   it('builds one point per value and a closed area path', () => {
@@ -80,5 +80,43 @@ describe('ringData', () => {
     const [lo, hi] = ringData([{ frac: 0 }, { frac: 3 }]);
     expect(lo.dash).toBe(`${(0.02 * C).toFixed(1)} ${C.toFixed(1)}`);
     expect(hi.dash).toBe(`${C.toFixed(1)} ${C.toFixed(1)}`);
+  });
+});
+
+describe('niceTicks', () => {
+  it('covers the data range with round steps', () => {
+    const t = niceTicks(4.1, 4.99);
+    expect(t[0]).toBeLessThanOrEqual(4.1);
+    expect(t[t.length - 1]).toBeGreaterThanOrEqual(4.99);
+  });
+  it('keeps whole-number steps for counts', () => {
+    expect(niceTicks(12, 41, true).every((v) => Number.isInteger(v))).toBe(true);
+  });
+});
+
+describe('trendData', () => {
+  const m = trendData({ labels: ['a', 'b', 'c'], vals: [10, 30, 20], fmt: (n) => `${n}`, color: '#000', integer: true });
+  it('has one labelled point per value and a delta from the second point on', () => {
+    expect(m.pts.map((p) => p.label)).toEqual(['a', 'b', 'c']);
+    expect(m.pts[0].d).toBeNull();
+    expect(m.pts[1].d).toBe('+20');
+    expect(m.pts[2].d).toBe('−10');
+  });
+  it('puts higher values higher on the chart', () => {
+    expect(Number(m.pts[1].y)).toBeLessThan(Number(m.pts[0].y));
+  });
+});
+
+describe('areaData callout', () => {
+  const base = { title: 't', aria: 'a', gid: 'g', color: '#000', labels: ['a', 'b'], max: 100, ticks: [0, 100], tickFmt: (n: number) => `${n}`, callout: 'x' };
+  it('sits above a low last point with no extra headroom', () => {
+    const m = areaData({ ...base, vals: [0, 20] });
+    expect(Number(m.cby) + 28).toBeLessThan(Number(m.pts[1].y));
+    expect(m.top).toBe(0);
+  });
+  it('stays above a last point near the top by adding headroom', () => {
+    const m = areaData({ ...base, vals: [0, 96] });
+    expect(Number(m.cby) + 28).toBeLessThan(Number(m.pts[1].y));
+    expect(Number(m.cby)).toBeGreaterThanOrEqual(-m.top);
   });
 });

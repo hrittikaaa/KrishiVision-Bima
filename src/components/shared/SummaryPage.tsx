@@ -16,7 +16,7 @@ export function SummaryPage() {
   const m = summaryModel(stage, { lang, regDone: reg.done });
   const done = m.steps.filter((s) => s.done).length;
   return (
-    <main id="main" className="mx-auto w-full max-w-[920px] px-4 pb-16 pt-6 lg:px-6">
+    <main id="main" className="page [--pw:920px]">
       <p className="label">Demo summary · CLM-B27-0093</p>
       <h1 className="h1 mt-1">{stage === 'paid' ? 'The claim is settled' : stage === 'rejected' ? 'The claim was rejected' : 'The claim so far'}</h1>
       <p className="t-sm muted mt-1">{done} of 4 workspaces have completed their part. All figures are demo data.</p>

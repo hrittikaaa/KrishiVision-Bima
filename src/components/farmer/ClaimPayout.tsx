@@ -31,7 +31,7 @@ export function ClaimPayout() {
   const pay = stage === 'approved' || stage === 'paid';
   const sent = stage === 'paid';
   return (
-    <div className={`mx-auto w-full max-w-[1100px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6 ${bn ? "bn" : ""}`}>
+    <div className={`page ${bn ? "bn" : ""}`}>
       <PageHeader desktopOnly title={t.claimTitle} kicker={t.season} />
       <div className="col g14 lg:mt-4">
         <h1 className={`h1 lg:hidden ${bn ? 'bn' : ''}`} lang={bn ? 'bn' : undefined} style={{ fontSize: 26 }}>{t.claimTitle}</h1>

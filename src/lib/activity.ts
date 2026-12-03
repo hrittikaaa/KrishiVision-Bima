@@ -1,7 +1,9 @@
 import type { IconName } from '@/components/ui/Icon';
 import { CLAIM_ROWS, rahimRow } from '@/data/claims';
 import { LOAN_REF } from '@/data/loans';
-import type { Stage } from './types';
+import { messagesFor } from './farmer';
+import { alertsFor } from './pages';
+import type { Lang, Stage } from './types';
 
 export interface FeedItem { who: string; what: string; time: string; icon: IconName; tint: string; href: string }
 
@@ -45,4 +47,16 @@ export function mfiNotes(stage: Stage): FeedItem[] {
     { who: 'Habibur Rahman', what: 'loan settled via insurance · Tk 32,400', time: '10 Apr', icon: 'repay', tint: 'tint c-forest', href: '/mfi/payouts/' },
   );
   return out.slice(0, 4);
+}
+
+/** Field Officer notifications: the same alerts as the Alerts page, in header-popover shape. */
+export function officerNotes(stage: Stage, online: boolean, queued: number): FeedItem[] {
+  return alertsFor(stage, online, queued).slice(0, 4).map((a) => ({ who: a.title, what: a.text, time: a.time, icon: a.icon, tint: a.tint, href: '/officer/alerts/' }));
+}
+
+/** Farmer notifications: the latest SMS, call and in-app messages. */
+export function farmerNotes(stage: Stage, lang: Lang): FeedItem[] {
+  const icon = { sms: 'smartphone-sms', voice: 'phone', app: 'bell' } as const;
+  const who = { sms: 'SMS', voice: 'Call', app: 'App' } as const;
+  return messagesFor(stage, lang).slice(0, 4).map((m) => ({ who: who[m.channel], what: m.text, time: m.time, icon: icon[m.channel], tint: 'tint-sky c-sky', href: '/farmer/messages/' }));
 }

@@ -24,7 +24,7 @@ const NODE: Record<StepState, { bg: string; fg: string; icon: IconName; cls: str
 export function ClaimPage() {
   const stage = useDemo((s) => s.stage);
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6">
+    <div className="page">
       <PageHeader desktopOnly kicker="Boro 2027" title={stage === 'none' ? 'File damage claim' : 'Claim status'} />
       <div className="lg:mt-4">{stage === 'none' ? <ClaimForm /> : <ClaimStatus />}</div>
     </div>

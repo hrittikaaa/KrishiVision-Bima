@@ -28,7 +28,7 @@ const META: [Parameters<typeof Icon>[0]['name'], string, string][] = [
 
 function Notice({ icon, title, text, href, cta }: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: string; href: string; cta: string }) {
   return (
-    <div className="mx-auto w-full max-w-[720px] px-4 py-10">
+    <div className="page [--pw:720px]">
       <div className="card p20 col center g10" style={{ textAlign: 'center' }} role="status">
         <span className="icbox icbox-l tint-amber c-amber"><Icon name={icon} size="l" /></span>
         <h1 className="h2">{title}</h1><p className="t-sm muted">{text}</p>
@@ -53,7 +53,7 @@ export function ClaimReview({ id }: { id: string }) {
   const sm = STATUS_META[row.st];
   const aiDone = stage !== 'verifying';
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-3 pb-6 pt-3 md:px-4 lg:px-6">
+    <div className="page">
       <div className="col g16">
         <motion.div layoutId="claim-0093" className="row between wrap g12" style={{ borderRadius: 14 }}>
           <div className="col g4">

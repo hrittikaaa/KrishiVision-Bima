@@ -20,7 +20,7 @@ export function Messages() {
   const list = messagesFor(stage, lang);
   const label = (c: Message['channel']) => (c === 'sms' ? 'SMS' : c === 'voice' ? t.voice : t.inApp);
   return (
-    <div className={`mx-auto w-full max-w-[760px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6 ${bn ? "bn" : ""}`}>
+    <div className={`page [--pw:760px] ${bn ? "bn" : ""}`}>
       <PageHeader desktopOnly title={t.msgTitle} kicker={t.season} />
       <div className="col g12 lg:mt-4">
         <h1 className={`h1 lg:hidden ${bn ? 'bn' : ''}`} lang={bn ? 'bn' : undefined} style={{ fontSize: 26 }}>{t.msgTitle}</h1>

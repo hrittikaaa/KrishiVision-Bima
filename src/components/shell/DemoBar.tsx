@@ -19,7 +19,7 @@ export function DemoBar() {
   const g = guideFor(stage, online);
   return (
     <>
-      <Glass variant="dark" className="sticky top-0 z-50 w-full" style={{ ['--lg-r' as string]: '0px' }}>
+      <Glass variant="dark" className="lg-solid sticky top-0 z-50 w-full" style={{ ['--lg-r' as string]: '0px' }}>
         <div className="mx-auto flex min-h-14 w-full max-w-[1760px] items-center gap-2 px-2 py-1 md:gap-3 md:px-4">
           <img src={LOGO} alt="KrishiVision Bima" width={28} height={28} className="hidden flex-none md:block" />
           <WorkspaceSwitcher />

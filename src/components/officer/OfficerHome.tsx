@@ -48,7 +48,7 @@ export function OfficerHome() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6">
+    <div className="page">
       <PageHeader desktopOnly kicker="KrishiVision Bima · Field" title="Field Officer" sub="Jamalganj upazila, Sunamganj · Boro 2027" />
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-6">
         <div className="col g16 min-w-0">

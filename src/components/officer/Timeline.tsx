@@ -39,7 +39,7 @@ export function Timeline() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6">
+    <div className="page">
       <PageHeader desktopOnly kicker="Crop photo record" title="Growth timeline" />
       <div className="col g14 lg:mt-4 lg:grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <div className="col g14 lg:sticky lg:top-20">
