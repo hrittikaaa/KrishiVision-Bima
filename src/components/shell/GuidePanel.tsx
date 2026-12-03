@@ -49,7 +49,7 @@ export function GuidePanel({ onDone }: { onDone?: () => void }) {
       <ol className="flex items-center gap-1.5" aria-label="Claim progress">
         {progress.map((p) => (
           <li key={p.label} className="flex-1">
-            <div className="h-1.5 rounded-full" style={{ background: p.state === 'done' ? 'var(--leaf)' : p.state === 'rej' ? 'var(--coral)' : p.state === 'now' ? 'var(--amber)' : '#CFCFC5' }} />
+            <div className="h-1.5 rounded-full transition-[background-color] duration-500 ease-[var(--ease-out)]" style={{ background: p.state === 'done' ? 'var(--leaf)' : p.state === 'rej' ? 'var(--coral)' : p.state === 'now' ? 'var(--amber)' : '#CFCFC5' }} />
             <span className="mt-1 block text-[11px] font-semibold leading-tight text-[var(--ink-2)]">
               {p.label} <span className="sr-only">{p.state === 'done' ? 'done' : p.state === 'now' ? 'in progress' : p.state === 'rej' ? 'rejected' : 'not yet'}</span>
             </span>

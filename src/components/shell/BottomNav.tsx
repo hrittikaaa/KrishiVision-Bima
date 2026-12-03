@@ -1,9 +1,12 @@
 'use client';
 
+import { motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Glass } from '@/components/ui/Glass';
 import { Icon } from '@/components/ui/Icon';
+import { SPRING_PILL } from '@/lib/motion';
+import { useMotionOK } from '@/lib/useMotionOK';
 import { BOTTOM_NAV, isActive, type NavItem } from '@/lib/nav';
 import type { Workspace } from '@/lib/types';
 import { useDemo } from '@/store/demo';
@@ -13,6 +16,7 @@ function Item({ item, ws }: { item: NavItem; ws: Workspace }) {
   const pathname = usePathname();
   const lang = useDemo((s) => s.lang);
   const count = useBadge(item.badge);
+  const ok = useMotionOK();
   const on = isActive(pathname, item, ws);
   const label = ws === 'farmer' && lang === 'bn' && item.labelBn ? item.labelBn : item.label;
   const bn = ws === 'farmer' && lang === 'bn';
@@ -28,6 +32,7 @@ function Item({ item, ws }: { item: NavItem; ws: Workspace }) {
   }
   const inner = (
     <>
+      {on && <motion.span layoutId="bnav-pill" className="bnav-pill" transition={ok ? SPRING_PILL : { duration: 0 }} aria-hidden />}
       <span className="relative">
         <Icon name={item.icon} size="l" />
         {count > 0 && <span className="rail-count !left-3 !top-[-6px]" aria-hidden>{count}</span>}

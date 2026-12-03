@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 import { useDemo } from '@/store/demo';
+import { EASE_OUT } from '@/lib/motion';
 import { useMotionOK } from '@/lib/useMotionOK';
 import { Glass } from './Glass';
 import { Icon, type IconName } from './Icon';
@@ -25,7 +26,7 @@ export function Toast() {
             className="pointer-events-auto w-full max-w-[440px]"
             initial={ok ? { opacity: 0, y: 24, scale: 0.96 } : { opacity: 0 }}
             animate={ok ? { opacity: 1, y: 0, scale: 1 } : { opacity: 1 }}
-            exit={ok ? { opacity: 0, y: 12 } : { opacity: 0 }}
+            exit={ok ? { opacity: 0, y: 12, scale: 0.98, transition: { duration: 0.18, ease: EASE_OUT } } : { opacity: 0 }}
             transition={ok ? { type: 'spring', stiffness: 420, damping: 30 } : { duration: 0 }}
           >
             <Glass variant="dark" className="flex items-start gap-3 px-4 py-3" style={{ ['--lg-r' as string]: '16px' }}>

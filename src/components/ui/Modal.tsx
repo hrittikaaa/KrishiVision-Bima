@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { EASE } from '@/lib/motion';
+import { EASE_DRAWER, EASE_OUT } from '@/lib/motion';
 import { useMotionOK } from '@/lib/useMotionOK';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
@@ -76,7 +76,7 @@ export function Overlay({ open, onClose, title, placement, children, className }
         <div className={`fixed inset-0 z-[60] flex ${wrap[placement]}`}>
           <motion.div
             className="absolute inset-0 bg-[rgba(12,24,20,0.42)] backdrop-blur-[3px]"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: ok ? 0.25 : 0 }}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: ok ? 0.2 : 0, ease: EASE_OUT } }} transition={{ duration: ok ? 0.3 : 0, ease: EASE_OUT }}
             onClick={onClose} aria-hidden
           />
           <motion.div
@@ -85,8 +85,8 @@ export function Overlay({ open, onClose, title, placement, children, className }
             className={`relative flex flex-col ${size[placement]}`}
             initial={ok ? { opacity: 0, ...from } : { opacity: 0 }}
             animate={ok ? { opacity: 1, x: 0, y: 0, scale: 1 } : { opacity: 1 }}
-            exit={ok ? { opacity: 0, ...from } : { opacity: 0 }}
-            transition={ok ? { duration: 0.32, ease: EASE } : { duration: 0 }}
+            exit={ok ? { opacity: 0, ...from, transition: { duration: placement === 'center' ? 0.18 : 0.26, ease: EASE_OUT } } : { opacity: 0 }}
+            transition={ok ? { duration: placement === 'center' ? 0.3 : 0.42, ease: placement === 'center' ? EASE_OUT : EASE_DRAWER } : { duration: 0 }}
             drag={placement === 'bottom' && ok ? 'y' : false}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.4 }}

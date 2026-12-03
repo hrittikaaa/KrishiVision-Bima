@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -8,7 +9,9 @@ import { Icon } from '@/components/ui/Icon';
 import { LOGO } from '@/data/images';
 import { FARMER_T } from '@/data/copy';
 import { disputeNotes, farmerNotes, insurerActivity, mfiNotes, officerNotes } from '@/lib/activity';
+import { EASE_DRAWER, EASE_OUT } from '@/lib/motion';
 import { PROFILE } from '@/lib/profile';
+import { useMotionOK } from '@/lib/useMotionOK';
 import type { Workspace } from '@/lib/types';
 import { LangToggle } from './DemoControls';
 import { unreadFor, useChat } from '@/store/chat';
@@ -30,6 +33,7 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
   const chatWs = ws === 'insurer' || ws === 'mfi' ? ws : null;
   const chatUnread = useChat((s) => (chatWs ? unreadFor(s.threads, chatWs) : 0));
   const openChat = useChat((s) => s.openPanel);
+  const ok = useMotionOK();
   const [bell, setBell] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const threads = useChat((s) => s.threads);
@@ -54,9 +58,10 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
   }, [bell]);
 
   return (
-    <div
+    <motion.div
       className={`sticky top-14 z-30 px-3 py-2 ${desktopOnly ? 'hidden lg:block' : ''}`}
       style={{ background: 'linear-gradient(var(--bg) 70%, transparent)' }}
+      initial={ok ? { opacity: 0, y: -16 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE_DRAWER }}
     >
       <Glass variant="forest" as="header" className="lg-solid w-full" style={{ ['--lg-r' as string]: '18px' }}>
         <div className="flex h-[60px] items-center gap-2 px-3 md:gap-3 md:px-5 lg:px-6">
@@ -84,8 +89,15 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
               <button type="button" className="wnav-ib" aria-label={`Notifications, ${notes.length} new`} aria-expanded={bell} onClick={() => setBell((b) => !b)}>
                 <Icon name="bell" size="l" /><span className="wnav-dot" aria-hidden>{notes.length}</span>
               </button>
+              <AnimatePresence>
               {bell && (
-                <div className="absolute right-0 top-12 z-50 w-[min(360px,86vw)] rounded-[16px] border border-[var(--line)] bg-white p-2 text-[var(--ink)] shadow-[var(--sh-2)]">
+                <motion.div
+                  className="absolute right-0 top-12 z-50 w-[min(360px,86vw)] origin-top-right rounded-[16px] border border-[var(--line)] bg-white p-2 text-[var(--ink)] shadow-[var(--sh-2)]"
+                  initial={ok ? { opacity: 0, y: -8, scale: 0.96 } : { opacity: 0 }}
+                  animate={ok ? { opacity: 1, y: 0, scale: 1 } : { opacity: 1 }}
+                  exit={ok ? { opacity: 0, y: -4, scale: 0.97, transition: { duration: 0.12, ease: EASE_OUT } } : { opacity: 0 }}
+                  transition={{ duration: ok ? 0.2 : 0, ease: EASE_OUT }}
+                >
                   <p className="label px-2 pb-1 pt-1">Notifications</p>
                   <ul>
                     {notes.map((n, i) => (
@@ -97,8 +109,9 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
                       </li>
                     ))}
                   </ul>
-                </div>
+                </motion.div>
               )}
+              </AnimatePresence>
             </div>
             <button type="button" className="wnav-ib" aria-label={chatWs ? `Messages, ${chatUnread} unread` : 'Messages'} onClick={() => (chatWs ? openChat() : toast('Demo: in-app messaging is not connected', 'ok'))}>
               <Icon name="msg" size="l" />{chatUnread > 0 && <span className="wnav-dot" aria-hidden>{chatUnread}</span>}
@@ -111,6 +124,6 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
           </div>
         </div>
       </Glass>
-    </div>
+    </motion.div>
   );
 }
