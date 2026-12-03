@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { CaptureStage } from '@/data/farmers';
+import { useChat } from './chat';
 import { seed, type Decision, type DemoData, type SeedParams, type ToastKind } from '@/lib/seed';
 import type { Lang } from '@/lib/types';
 
@@ -200,6 +201,7 @@ export const useDemo = create<DemoData & DemoActions>()((set, get) => {
 
     reset: () => {
       clearTimers();
+      useChat.getState().reset();
       set(seed({}));
       toast("Demo reset — Rahim's claim has not been filed yet", 'ok');
     },

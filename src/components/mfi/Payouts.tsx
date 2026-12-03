@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/shell/PageHeader';
 import { LOANS, SETTLE_ROWS } from '@/data/loans';
 import { payoutQueue, payoutView, settlementView } from '@/lib/mfi';
 import { tk } from '@/lib/format';
+import { useChat } from '@/store/chat';
 import { useDemo } from '@/store/demo';
 
 const ini = (n: string) => n.split(' ').map((w) => w[0]).join('').slice(0, 2);
@@ -75,6 +76,7 @@ export function Payouts() {
           <div className="row between wrap g12 tint r-m" style={{ padding: '10px 14px' }}>
             <span className="t-sm" role="status">{w.note}</span>
             {w.canSettle && <button type="button" className="btn btn-primary" onClick={settle} disabled={paying}><Icon name={paying ? 'refresh' : 'repay'} className={paying ? 'spin' : ''} />{paying ? 'Processing settlement…' : 'Settle loan & release bKash payout'}</button>}
+            {item.live && <button type="button" className="btn btn-ghost" onClick={() => useChat.getState().openThread('clm-0093', 'mfi')}><Icon name="msg" />Message the insurer</button>}
             {item.live && w.paid && <span className="row g8 wrap"><Link href="/mfi/payouts/receipt/" className="btn btn-ghost"><Icon name="file-text" />Settlement receipt</Link><Link href="/farmer/messages/" className="btn btn-outline"><Icon name="smartphone-sms" />See farmer&apos;s Bangla SMS</Link></span>}
           </div>
           <span className="t-xs faint">{item.live ? 'Amounts beyond the Tk 25,000 loan (sum insured, service charge, payout factor) are illustrative demo figures.' : 'Illustrative demo figures.'}</span>

@@ -7,21 +7,13 @@ import { Glass } from '@/components/ui/Glass';
 import { Icon } from '@/components/ui/Icon';
 import { LOGO } from '@/data/images';
 import { FARMER_T } from '@/data/copy';
-import { OFFICER } from '@/data/farmers';
-import { INSURER_NAME, MFI_NAME } from '@/data/loans';
 import { farmerNotes, insurerActivity, mfiNotes, officerNotes } from '@/lib/activity';
+import { PROFILE } from '@/lib/profile';
 import type { Workspace } from '@/lib/types';
 import { LangToggle } from './DemoControls';
+import { unreadFor, useChat } from '@/store/chat';
 import { useDemo } from '@/store/demo';
 import { useUi } from '@/store/ui';
-
-interface Profile { title: string; org: string; ph?: string; user: string; role: string; ini: string; home: string; target?: string }
-const PROFILE: Record<Workspace, Profile> = {
-  insurer: { title: 'Claims Management', org: `${INSURER_NAME} (demo)`, ph: 'Search claim ID, farmer or upazila', user: 'Farhana Islam', role: 'Claims assessor', ini: 'FI', home: '/insurer/', target: '/insurer/queue/' },
-  mfi: { title: 'Portfolio Management', org: `${MFI_NAME} (demo)`, ph: 'Search farmer, policy or loan reference', user: 'Mahmuda Khatun', role: 'Head of agri-finance', ini: 'MK', home: '/mfi/', target: '/mfi/loans/' },
-  officer: { title: 'Field Officer', org: OFFICER.area, ph: 'Search farmers, plots, villages', user: OFFICER.name, role: 'Field officer', ini: 'NA', home: '/officer/', target: '/officer/farmers/' },
-  farmer: { title: 'KrishiVision Bima', org: 'Crop insurance', user: 'Rahim Uddin', role: 'Policy KVB-POL-B27-00417', ini: 'RU', home: '/farmer/' },
-};
 
 /** Top bar shared by all four workspaces: org, search (or language), notifications, user. Opaque, so scrolled content never shows through. */
 export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; desktopOnly?: boolean }) {
@@ -35,10 +27,19 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
   const toast = useDemo((s) => s.pushToast);
   const q = useUi((s) => (ws === 'insurer' ? s.q : ws === 'mfi' ? s.loanQ : s.farmerQ));
   const setQ = useUi((s) => (ws === 'insurer' ? s.setQ : ws === 'mfi' ? s.setLoanQ : s.setFarmerQ));
+  const chatWs = ws === 'insurer' || ws === 'mfi' ? ws : null;
+  const chatUnread = useChat((s) => (chatWs ? unreadFor(s.threads, chatWs) : 0));
+  const openChat = useChat((s) => s.openPanel);
   const [bell, setBell] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const notes = ws === 'insurer' ? insurerActivity(stage).slice(0, 4) : ws === 'mfi' ? mfiNotes(stage) : ws === 'officer' ? officerNotes(stage, online, queued) : farmerNotes(stage, lang);
   const org = ws === 'farmer' ? FARMER_T[lang].appSub : p.org;
+  const who = (
+    <>
+      <span className="wnav-av">{p.ini}</span>
+      <span className="hidden text-left leading-tight xl:block"><span className="block text-[13px] font-bold">{p.user}</span><span className="block text-[11.5px] text-[rgba(255,255,255,0.8)]">{p.role}</span></span>
+    </>
+  );
 
   useEffect(() => {
     if (!bell) return;
@@ -51,11 +52,11 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
 
   return (
     <div
-      className={`sticky top-14 z-30 px-3 pb-3 pt-3 md:px-5 lg:px-6 ${desktopOnly ? 'hidden lg:block' : ''}`}
+      className={`sticky top-14 z-30 px-3 py-2 ${desktopOnly ? 'hidden lg:block' : ''}`}
       style={{ background: 'linear-gradient(var(--bg) 70%, transparent)' }}
     >
-      <Glass variant="forest" as="header" className="lg-solid mx-auto max-w-[1600px]" style={{ ['--lg-r' as string]: '18px' }}>
-        <div className="flex min-h-[60px] items-center gap-2 px-3 py-2 md:gap-3 md:px-4">
+      <Glass variant="forest" as="header" className="lg-solid w-full" style={{ ['--lg-r' as string]: '18px' }}>
+        <div className="flex h-[60px] items-center gap-2 px-3 md:gap-3 md:px-5 lg:px-6">
           <Link href={p.home} className="flex min-h-11 min-w-0 items-center gap-2.5" aria-label={`${p.title} home`}>
             <img src={LOGO} alt="" width={34} height={34} className="flex-none rounded-[9px] bg-white/90 p-0.5" />
             <span className="min-w-0 leading-tight">
@@ -96,11 +97,14 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
                 </div>
               )}
             </div>
-            <button type="button" className="wnav-ib hidden sm:inline-flex" aria-label="Messages" onClick={() => toast('Demo: in-app messaging is not connected', 'ok')}><Icon name="msg" size="l" /></button>
-            <button type="button" className="flex items-center gap-2 rounded-[12px] p-1 pr-2 hover:bg-white/10" onClick={() => toast('Demo: this prototype has a single organisation per workspace', 'ok')} aria-label={`${p.user}, ${p.role}`}>
-              <span className="wnav-av">{p.ini}</span>
-              <span className="hidden text-left leading-tight xl:block"><span className="block text-[13px] font-bold">{p.user}</span><span className="block text-[11.5px] text-[rgba(255,255,255,0.8)]">{p.role}</span></span>
+            <button type="button" className="wnav-ib" aria-label={chatWs ? `Messages, ${chatUnread} unread` : 'Messages'} onClick={() => (chatWs ? openChat() : toast('Demo: in-app messaging is not connected', 'ok'))}>
+              <Icon name="msg" size="l" />{chatUnread > 0 && <span className="wnav-dot" aria-hidden>{chatUnread}</span>}
             </button>
+            {chatWs ? (
+              <Link href={`/${chatWs}/profile/`} className="flex items-center gap-2 rounded-[12px] p-1 pr-2 hover:bg-white/10" aria-label={`${p.user}, ${p.role}. Open profile`}>{who}</Link>
+            ) : (
+              <button type="button" className="flex items-center gap-2 rounded-[12px] p-1 pr-2 hover:bg-white/10" onClick={() => toast('Demo: this prototype has a single organisation per workspace', 'ok')} aria-label={`${p.user}, ${p.role}`}>{who}</button>
+            )}
           </div>
         </div>
       </Glass>

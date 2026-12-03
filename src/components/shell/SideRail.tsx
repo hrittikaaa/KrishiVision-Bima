@@ -41,8 +41,8 @@ export function SideRail({ ws }: { ws: Workspace }) {
   const collapsed = !railOpen;
   const width = railOpen ? 236 : 76;
   return (
-    <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-none self-start p-3 lg:block" style={{ width: width + 24 }}>
-      <Glass className="flex h-full flex-col gap-1 overflow-y-auto p-3" style={{ ['--lg-r' as string]: '22px' }}>
+    <aside className="sticky top-[132px] hidden h-[calc(100dvh-132px)] flex-none self-start p-3 lg:block" style={{ width: width + 24 }}>
+      <Glass className="flex h-full flex-col gap-1 overflow-y-auto p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ ['--lg-r' as string]: '22px' }}>
         <nav aria-label={`${ws} sections`} className="flex flex-col gap-1">
           {RAIL_NAV[ws].map((it) => <RailItem key={it.href} item={it} ws={ws} collapsed={collapsed} />)}
         </nav>

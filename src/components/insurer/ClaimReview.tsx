@@ -11,6 +11,7 @@ import { STATUS_META, RAHIM_ID, rahimRow } from '@/data/claims';
 import { TL_DATES, TL_LABELS } from '@/data/farmers';
 import { STAGE_IMGS } from '@/data/images';
 import { reviewAccess } from '@/lib/insurer';
+import { useChat } from '@/store/chat';
 import { useDemo } from '@/store/demo';
 import { AiPipeline } from './AiPipeline';
 import { BeforeAfter } from './BeforeAfter';
@@ -60,7 +61,10 @@ export function ClaimReview({ id }: { id: string }) {
             <nav className="row g6 t-sm" aria-label="Breadcrumb"><Link href="/insurer/queue/" className="c-sky w6" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Claims queue</Link><Icon name="chev-r" size="xs" className="faint" /><span className="mono w7" aria-current="page">CLM-B27-0093</span></nav>
             <div className="row g10 wrap"><h1 className="h1">Flash-flood claim · Rahim Uddin</h1><span className={`badge ${sm.badge}`} style={{ height: 28, fontSize: 13 }}><Icon name={sm.icon} />{sm.label}</span></div>
           </div>
-          <span className="badge b-sky" style={{ height: 30 }}><Icon name="cpu" />{aiDone ? 'AI recommends: Approve (0.91)' : 'AI verification running…'}</span>
+          <span className="row g8 wrap">
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => useChat.getState().openThread('clm-0093', 'insurer')}><Icon name="msg" size="s" />Message the MFI</button>
+            <span className="badge b-sky" style={{ height: 30 }}><Icon name="cpu" />{aiDone ? 'AI recommends: Approve (0.91)' : 'AI verification running…'}</span>
+          </span>
         </motion.div>
 
         <div className="flex flex-wrap items-start gap-4">
