@@ -1,36 +1,93 @@
-import type { AreaModel, DonutModel, SparkModel, VBarModel } from './builders';
+'use client';
+
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import type { AreaModel, DonutModel, SparkModel, TrendModel, VBarModel } from './builders';
 import { Legend } from './DCard';
 
 const AXIS = { fontSize: 11, fill: 'var(--ink-3)' } as const;
 
-export function Sparkline({ m, label }: { m: SparkModel; label: string }) {
+/** Hover or keyboard focus previews a point; click, Enter or Space pins it; click again, Escape unpins. */
+function usePoint() {
+  const [hover, setHover] = useState<number | null>(null);
+  const [pin, setPin] = useState<number | null>(null);
+  const toggle = (i: number) => setPin((p) => (p === i ? null : i));
+  const bind = (i: number, label: string) => ({
+    tabIndex: 0, role: 'button' as const, 'aria-label': label, 'aria-pressed': pin === i, style: { cursor: 'pointer', outline: 'none' },
+    onMouseEnter: () => setHover(i), onMouseLeave: () => setHover(null), onFocus: () => setHover(i), onBlur: () => setHover(null),
+    onClick: () => toggle(i),
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i); }
+      if (e.key === 'Escape') setPin(null);
+    },
+  });
+  return { active: hover ?? pin, pin, bind };
+}
+
+/** Tooltip positioned over the chart in viewBox fractions (px, py), clamped so it stays inside the card. */
+function Tip({ px, py, children }: { px: number; py: number; children: ReactNode }) {
   return (
-    <svg viewBox="0 0 110 40" className="h-10 w-full" role="img" aria-label={label} preserveAspectRatio="none">
+    <div
+      role="status"
+      className="pointer-events-none absolute z-20 w-max max-w-[280px] whitespace-nowrap -translate-x-1/2 -translate-y-full rounded-[10px] border border-[var(--line)] bg-white px-3 py-2 text-[12px] leading-snug shadow-[var(--sh-2)]"
+      style={{ left: `${Math.min(86, Math.max(14, px * 100))}%`, top: `calc(${py * 100}% - 10px)` }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function TipRow({ color, name, v }: { color?: string; name: string; v: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      {color && <span className="legend-sw !h-2.5 !w-2.5" style={{ background: color }} aria-hidden />}
+      <span className="text-[var(--ink-2)]">{name}</span><b className="num ml-auto pl-3">{v}</b>
+    </div>
+  );
+}
+
+export function Sparkline({ m, label, className = 'h-10 w-full', dot = true }: { m: SparkModel; label: string; className?: string; dot?: boolean }) {
+  return (
+    <svg viewBox="0 0 110 40" className={className} role="img" aria-label={label} preserveAspectRatio="none">
       <g className="wipe">
         <path d={m.area} fill={m.color} opacity={0.12} />
         <polyline points={m.line} fill="none" stroke={m.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </g>
-      <circle cx={m.lx} cy={m.ly} r={2.6} fill={m.color} className="svg-fade" />
+      {dot && <circle cx={m.lx} cy={m.ly} r={2.6} fill={m.color} className="svg-fade" />}
     </svg>
   );
 }
 
 export function VBars({ m }: { m: VBarModel }) {
+  const pt = usePoint();
+  const tip = pt.active === null ? null : m.bars[pt.active];
   return (
     <div className="flex flex-col gap-3">
-      <svg viewBox="0 0 300 200" className="w-full" role="img" aria-label={m.aria}>
-        {m.grid.map((g) => (
-          <g key={g.y}>
-            <line x1={44} x2={292} y1={g.y} y2={g.y} stroke="var(--line)" strokeDasharray="3 4" />
-            <text x={38} y={g.ty} textAnchor="end" {...AXIS}>{g.label}</text>
-          </g>
-        ))}
-        {m.bars.map((b, i) => (
-          <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={5} fill={b.color} className="growy-svg" style={{ animationDelay: `${i * 60}ms` }} />
-        ))}
-        {m.vals.map((v, i) => <text key={i} x={v.x} y={v.y} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--ink)" className="svg-fade num">{v.v}</text>)}
-        {m.xl.map((x) => <text key={x.x} x={x.x} y={193} textAnchor="middle" {...AXIS}>{x.label}</text>)}
-      </svg>
+      <div className="relative mx-auto w-full max-w-[440px]">
+        <svg viewBox="0 0 300 200" className="block w-full" role="group" aria-label={m.aria}>
+          {m.grid.map((g) => (
+            <g key={g.y}>
+              <line x1={44} x2={292} y1={g.y} y2={g.y} stroke="var(--line)" strokeDasharray="3 4" />
+              <text x={38} y={g.ty} textAnchor="end" {...AXIS}>{g.label}</text>
+            </g>
+          ))}
+          {m.bars.map((b, i) => (
+            <rect
+              key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={5} fill={b.color} className="growy-svg"
+              {...pt.bind(i, `${b.tip.title}, ${b.tip.series}: ${b.tip.v}`)}
+              style={{ animationDelay: `${i * 60}ms`, cursor: 'pointer', opacity: pt.active === null || pt.active === i ? 1 : 0.55, transition: 'opacity .15s' }}
+              stroke={pt.pin === i ? 'var(--ink)' : 'none'} strokeWidth={1.5}
+            />
+          ))}
+          {m.vals.map((v, i) => <text key={i} x={v.x} y={v.y} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--ink)" className="svg-fade num" pointerEvents="none">{v.v}</text>)}
+          {m.xl.map((x) => <text key={x.x} x={x.x} y={193} textAnchor="middle" {...AXIS}>{x.label}</text>)}
+        </svg>
+        {tip && (
+          <Tip px={(Number(tip.x) + Number(tip.w) / 2) / 300} py={Number(tip.y) / 200}>
+            <b className="block">{tip.tip.title}</b>
+            <TipRow color={tip.color} name={tip.tip.series} v={tip.tip.v} />
+          </Tip>
+        )}
+      </div>
       {m.legend && <Legend rows={m.legend} />}
     </div>
   );
@@ -64,9 +121,12 @@ export function Donut({ m }: { m: DonutModel }) {
 }
 
 export function AreaChart({ m }: { m: AreaModel }) {
+  const pt = usePoint();
+  const tip = pt.active === null ? null : m.pts[pt.active];
   return (
     <div className="flex flex-col gap-3">
-      <svg viewBox="0 0 620 232" className="w-full" role="img" aria-label={m.aria}>
+      <div className="relative mx-auto w-full max-w-[720px]">
+      <svg viewBox={`0 ${-m.top} 620 ${232 + m.top}`} className="block w-full" role="group" aria-label={m.aria}>
         <defs>
           <linearGradient id={m.gid} x1="0" x2="0" y1="0" y2="1">
             <stop offset="0%" stopColor={m.color} stopOpacity={0.3} />
@@ -86,9 +146,15 @@ export function AreaChart({ m }: { m: AreaModel }) {
           <polyline points={m.line} fill="none" stroke={m.color} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
         </g>
         <g className="svg-fade">
-          {m.pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={4} fill="#fff" stroke={m.color} strokeWidth={2.5} />)}
+          {tip && <line x1={tip.x} x2={tip.x} y1={20} y2={200} stroke="var(--ink-3)" strokeDasharray="3 4" pointerEvents="none" />}
+          {m.pts.map((p, i) => (
+            <g key={i}>
+              <circle cx={p.x} cy={p.y} r={pt.active === i ? 6.5 : 4} fill={pt.pin === i ? m.color : '#fff'} stroke={m.color} strokeWidth={2.5} style={{ transition: 'r .15s' }} pointerEvents="none" />
+              <circle cx={p.x} cy={p.y} r={14} fill="transparent" {...pt.bind(i, `${p.label}: ${m.names[0]} ${p.v}${p.v2 ? `, ${m.names[1]} ${p.v2}` : ''}`)} />
+            </g>
+          ))}
           {m.callout && (
-            <g>
+            <g pointerEvents="none">
               <rect x={m.cbx} y={m.cby} width={96} height={28} rx={9} fill="var(--ink)" />
               <text x={m.ctx} y={m.cty} textAnchor="middle" fontSize={12.5} fontWeight={700} fill="#fff" className="num">{m.callout}</text>
             </g>
@@ -96,6 +162,14 @@ export function AreaChart({ m }: { m: AreaModel }) {
         </g>
         {m.xl.map((x) => <text key={x.x} x={x.x} y={222} textAnchor="middle" {...AXIS}>{x.label}</text>)}
       </svg>
+      {tip && (
+        <Tip px={Number(tip.x) / 620} py={(Number(tip.y) + m.top) / (232 + m.top)}>
+          <b className="block">{tip.label}</b>
+          <TipRow color={m.color} name={m.names[0]} v={tip.v} />
+          {tip.v2 && <TipRow color={m.color2} name={m.names[1]} v={tip.v2} />}
+        </Tip>
+      )}
+      </div>
       {m.legend && (
         <ul className="flex flex-wrap gap-x-4 gap-y-2">
           {m.legend.map((l) => <li key={l.label} className="flex items-center gap-2 text-[12.5px] font-semibold"><span className="legend-sw !h-1 !w-5" style={{ ...Object.fromEntries(l.style.split(';').filter(Boolean).map((kv) => { const [k, v] = kv.split(':'); return [k.trim().replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()), v.trim()]; })) }} aria-hidden />{l.label}</li>)}
@@ -142,6 +216,44 @@ export function HBars({ rows, colA, colB }: { rows: HBarRow[]; colA: string; col
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** Line chart with labelled axes for the KPI detail dialog. Points hover, focus and pin like the area chart. */
+export function TrendChart({ m, aria, yCaption, xCaption }: { m: TrendModel; aria: string; yCaption: string; xCaption: string }) {
+  const pt = usePoint();
+  const tip = pt.active === null ? null : m.pts[pt.active];
+  return (
+    <div className="relative w-full">
+      <svg viewBox={`0 0 ${m.W} ${m.H}`} className="block w-full" role="group" aria-label={aria}>
+        <text transform={`translate(11 ${(m.y0 + m.y1) / 2}) rotate(-90)`} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="var(--ink-3)">{yCaption}</text>
+        {m.grid.map((g) => (
+          <g key={g.y}>
+            <line x1={m.x0} x2={m.x1} y1={g.y} y2={g.y} stroke="var(--line)" strokeDasharray="3 4" />
+            <text x={m.x0 - 10} y={g.ty} textAnchor="end" {...AXIS}>{g.label}</text>
+          </g>
+        ))}
+        <line x1={m.x0} x2={m.x1} y1={m.y1} y2={m.y1} stroke="var(--line-2)" />
+        <path d={m.area} fill={m.color} opacity={0.1} />
+        <polyline points={m.line} fill="none" stroke={m.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+        {tip && <line x1={tip.x} x2={tip.x} y1={m.y0} y2={m.y1} stroke="var(--ink-3)" strokeDasharray="3 4" pointerEvents="none" />}
+        {m.pts.map((p, i) => (
+          <g key={i}>
+            <circle cx={p.x} cy={p.y} r={pt.active === i ? 6.5 : 4.5} fill={pt.pin === i ? m.color : '#fff'} stroke={m.color} strokeWidth={2.5} pointerEvents="none" />
+            <circle cx={p.x} cy={p.y} r={16} fill="transparent" {...pt.bind(i, `${p.label}: ${p.v}`)} />
+            <text x={p.x} y={m.y1 + 20} textAnchor="middle" {...AXIS}>{p.label}</text>
+          </g>
+        ))}
+        <text x={(m.x0 + m.x1) / 2} y={m.H - 4} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="var(--ink-3)">{xCaption}</text>
+      </svg>
+      {tip && (
+        <Tip px={Number(tip.x) / m.W} py={Number(tip.y) / m.H}>
+          <b className="block">{tip.label}</b>
+          <TipRow color={m.color} name="Value" v={tip.v} />
+          {tip.d && <TipRow name="vs previous week" v={tip.d} />}
+        </Tip>
+      )}
     </div>
   );
 }

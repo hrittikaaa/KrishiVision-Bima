@@ -30,7 +30,7 @@ export function MfiOverview() {
   });
   const stages = [['Pre-harvest', 1352, 62, '#C9A646'], ['Flowering', 545, 25, '#3E9B57'], ['Tillering', 196, 9, '#7FBF95'], ['Transplanting', 87, 4, '#9CC7A8']] as const;
   const area = areaData({
-    title: 'Loan recovery from insurance payouts', gid: 'kvAreaMfi', color: '#3E9B57', aria: 'Cumulative loan recovery through insurance rose to about 24.6 lakh taka after the April flash flood',
+    title: 'Loan recovery from insurance payouts', gid: 'kvAreaMfi', color: '#3E9B57', name: 'Recovered via insurance', aria: 'Cumulative loan recovery through insurance rose to about 24.6 lakh taka after the April flash flood',
     labels: ['Jan', 'Feb', 'Mar', '1–7 Apr', '8–14 Apr'], vals: [0.4, 1.5, 3.8, 7.2, paid ? 24.86 : 24.6], max: 30, ticks: [0, 10, 20, 30], tickFmt: (t) => `${t} L`,
     callout: paid ? 'Tk 24.9 L' : 'Tk 24.6 L', legend: [{ style: 'background: #3E9B57; height: 4px', label: 'Recovered via insurance' }],
   });
@@ -40,7 +40,7 @@ export function MfiOverview() {
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-3 pb-6 pt-3 md:px-4 lg:px-6">
+    <div className="page">
       <PageHeader kicker="Insured crop-loan portfolio" title="Overview" sub="2,180 insured farmers across four haor districts" cta={{ label: 'Payouts & recovery', href: '/mfi/payouts/' }} />
       <p className="t-xs faint mt-1">All figures are demo data, not real statistics.</p>
       <div className="mt-4 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))]">

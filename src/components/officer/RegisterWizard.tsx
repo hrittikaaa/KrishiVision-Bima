@@ -37,7 +37,7 @@ export function RegisterWizard() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6">
+    <div className="page">
       <PageHeader desktopOnly kicker={`Step ${Math.min(3, reg.step)} of 3`} title="Register farmer" />
       <div className="col g16 lg:mt-4">
         <ol className="row g8" aria-label="Registration progress">

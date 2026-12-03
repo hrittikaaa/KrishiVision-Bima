@@ -11,7 +11,7 @@ const SIMULATED = ['All data is mock data in local files; there is no backend, d
 
 export function About() {
   return (
-    <main id="main" className="mx-auto w-full max-w-[920px] px-4 pb-16 pt-6 lg:px-6">
+    <main id="main" className="page [--pw:920px]">
       <p className="label">About this demo</p>
       <h1 className="h1 mt-1">How KrishiVision Bima works</h1>
       <p className="t-md muted mt-2">A picture-based crop insurance platform bundled with MFI crop loans. We are a technology partner: the insurer owns the policy and the risk, the MFI sells it, and we provide photo capture, verification, dashboards and the payout flow.</p>

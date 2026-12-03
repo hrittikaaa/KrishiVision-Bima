@@ -11,7 +11,7 @@ import { tk } from '@/lib/format';
 import { enrolmentRows, gate } from '@/lib/pages';
 import { useDemo } from '@/store/demo';
 
-const wrap = 'mx-auto w-full max-w-[1600px] px-3 pb-6 pt-3 md:px-4 lg:px-6';
+const wrap = 'page';
 
 export function Enrolments() {
   const { reg, online } = useDemo();
@@ -20,7 +20,7 @@ export function Enrolments() {
     <div className={wrap}>
       <PageHeader kicker="From field officers" title="New enrolments" sub="Farmers enrolled in the field appear here once their phone has synced" />
       <div className="mt-4">
-        <DCard title="Enrolments · Jamalganj branch" sub={`${rows.length} recent`} className="!gap-0 !p-0 overflow-hidden" menu={false}>
+        <DCard title="Enrolments · Jamalganj branch" sub={`${rows.length} recent`} flush menu={false}>
           <ul className="col">{rows.map((r) => (
             <li key={r.policy} className={`row g12 bb ${r.fresh ? 'hl' : ''}`} style={{ padding: '14px 16px', alignItems: 'center', background: r.fresh ? 'linear-gradient(90deg,rgba(62,155,87,.10),rgba(62,155,87,.03))' : undefined }}>
               <span className="icbox icbox-s tint c-forest" style={{ fontWeight: 800 }}>{r.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
@@ -38,7 +38,7 @@ export function Receipt() {
   const g = gate('mfi-receipt', stage);
   if (g.state === 'locked') return <LockedState title="No receipt yet" reason={g.reason} href="/mfi/payouts/" cta="Open payouts & recovery" />;
   return (
-    <div className="mx-auto w-full max-w-[760px] px-3 pb-8 pt-3 md:px-4">
+    <div className="page [--pw:760px]">
       <nav className="row g6 t-sm" aria-label="Breadcrumb"><Link href="/mfi/payouts/" className="c-sky w6" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Payouts &amp; recovery</Link><Icon name="chev-r" size="xs" className="faint" /><span className="w7" aria-current="page">Settlement receipt</span></nav>
       <Reveal className="card p24 col g16 mt-3">
         <div className="col g16">
@@ -68,7 +68,7 @@ export function MfiReports() {
       <div className="mt-4 grid gap-4 md:grid-cols-3">
         {[['Loans recovered via insurance', 'Tk 24.6 lakh', 'applied to loans'], ['Claims approved', '75%', '97 of 130 claims'], ['Book in flood-prone unions', '68%', 'Tk 2.12 of 3.12 crore']].map(([l, v, s], i) => <Reveal key={l} index={i} className="dcard"><div className="col g4"><span className="t-sm w7 muted">{l}</span><span className="kpi" style={{ fontSize: 28 }}>{v}</span><span className="t-xs faint">{s}</span></div></Reveal>)}
       </div>
-      <div className="mt-4"><DCard title="Exposure by district" sub="Insured crop loans" foot="Illustrative scenario, not observed portfolio performance" className="!gap-0 !p-0 overflow-hidden" menu={false}>
+      <div className="mt-4"><DCard title="Exposure by district" sub="Insured crop loans" foot="Illustrative scenario, not observed portfolio performance" flush menu={false}>
         <div className="overflow-auto"><table className="tbl" style={{ minWidth: 560 }}><thead><tr><th>District</th><th style={{ textAlign: 'right' }}>Loans</th><th style={{ textAlign: 'right' }}>Share</th><th>Note</th></tr></thead><tbody>{rows.map(([d, l, s, n]) => <tr key={d}><td className="w6">{d}</td><td className="num" style={{ textAlign: 'right' }}>{l}</td><td className="num" style={{ textAlign: 'right' }}>{s}</td><td className="muted">{n}</td></tr>)}</tbody></table></div>
       </DCard></div>
     </div>

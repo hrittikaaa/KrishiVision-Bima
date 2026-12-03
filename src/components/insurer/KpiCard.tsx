@@ -1,14 +1,21 @@
 'use client';
 
+import Link from 'next/link';
+import { useState } from 'react';
 import { CountUp } from '@/components/ui/CountUp';
 import { Icon } from '@/components/ui/Icon';
+import { Modal } from '@/components/ui/Modal';
 import { Reveal } from '@/components/ui/Reveal';
-import { Sparkline } from '@/components/charts/Charts';
-import { spark } from '@/components/charts/builders';
+import { Sparkline, TrendChart } from '@/components/charts/Charts';
+import { KPI_WEEKS, spark, trendData } from '@/components/charts/builders';
 import { num } from '@/lib/format';
 import { useDemo } from '@/store/demo';
 
-interface KpiProps { label: string; v: number | string; icon: Parameters<typeof Icon>[0]['name']; tint: string; sub: string; subCls: string; series: number[]; color: string; index: number; highlight?: boolean }
+interface KpiProps {
+  label: string; v: number | string; icon: Parameters<typeof Icon>[0]['name']; tint: string; sub: string; subCls: string; series: number[]; color: string; index: number; highlight?: boolean;
+  /** Page the detail dialog links to. */
+  href?: string; hrefLabel?: string;
+}
 
 /** "Tk 9.86 Cr" -> prefix "Tk ", number 9.86 (2 dp), suffix " Cr" so the figure can count up. */
 function split(v: number | string) {
@@ -17,25 +24,67 @@ function split(v: number | string) {
   return m ? { pre: m[1], n: Number(m[2]), dp: (m[2].split('.')[1] ?? '').length, post: m[3] } : null;
 }
 
-export function KpiCard({ label, v, icon, tint, sub, subCls, series, color, index, highlight }: KpiProps) {
+export function KpiCard({ label, v, icon, tint, sub, subCls, series, color, index, highlight, href, hrefLabel }: KpiProps) {
   const toast = useDemo((s) => s.pushToast);
+  const [open, setOpen] = useState(false);
   const parts = split(v);
   const fmt = parts ? (n: number) => `${parts.pre}${parts.dp ? n.toFixed(parts.dp) : num(Math.round(n))}${parts.post}` : null;
+  // Trend facts come straight from the card's own series, in the card's own unit.
+  const unit = (n: number) => (fmt ? fmt(n) : String(n));
+  const first = series[0];
+  const last = series[series.length - 1];
+  const delta = last - first;
+  const pct = first ? Math.round((delta / first) * 100) : null;
+  const sign = delta > 0 ? '+' : delta < 0 ? '−' : '';
+  const trend = trendData({ labels: KPI_WEEKS.slice(-series.length), vals: series, fmt: unit, color, integer: parts?.dp === 0 });
+  const rows: [string, string][] = [
+    ['Start of period', unit(first)],
+    ['Latest', unit(last)],
+    ['Change', `${sign}${unit(Math.abs(delta))}${pct === null ? '' : ` (${sign}${Math.abs(pct)}%)`}`],
+    ['Peak', unit(Math.max(...series))],
+  ];
   return (
-    <Reveal index={index} className="dcard hov" >
-      <div className="col g10" style={highlight ? { outline: '3px solid rgba(62,155,87,0.35)', borderRadius: 14, outlineOffset: 8 } : undefined}>
-        <div className="dcard-h" style={{ alignItems: 'center' }}>
-          <span className="row g10" style={{ minWidth: 0 }}><span className={`icbox icbox-s ${tint}`}><Icon name={icon} size="s" /></span><span className="t-sm w7 muted ellipsis">{label}</span></span>
-          <button type="button" className="kebab" aria-label={`More options: ${label}`} onClick={() => toast('Demo: card menu (export, pin, full screen) is not connected in the prototype', 'ok')}><Icon name="more-v" size="s" /></button>
-        </div>
-        <div className="row between g8" style={{ alignItems: 'flex-end' }}>
-          <div className="col g4" style={{ minWidth: 0 }}>
-            <span className="kpi" style={{ fontSize: 26 }}>{parts && fmt ? <CountUp value={parts.n} format={fmt} /> : v}</span>
-            <span className={`t-xs w7 ${subCls}`}>{sub}</span>
+    <>
+      <Reveal index={index} className="dcard hov rel">
+        <button type="button" className="abs inset-0 z-0 cursor-pointer rounded-[18px]" aria-label={`${label}: ${v}. View details`} aria-haspopup="dialog" onClick={() => setOpen(true)} />
+        <div className="col g10 pointer-events-none" style={highlight ? { outline: '3px solid rgba(62,155,87,0.35)', borderRadius: 14, outlineOffset: 8 } : undefined}>
+          <div className="dcard-h" style={{ alignItems: 'center' }}>
+            <span className="row g10" style={{ minWidth: 0 }}><span className={`icbox icbox-s ${tint}`}><Icon name={icon} size="s" /></span><span className="t-sm w7 muted ellipsis">{label}</span></span>
+            <button type="button" className="kebab pointer-events-auto relative z-10" aria-label={`More options: ${label}`} onClick={() => toast('Demo: card menu (export, pin, full screen) is not connected in the prototype', 'ok')}><Icon name="more-v" size="s" /></button>
           </div>
-          <div style={{ width: 110, flex: 'none' }}><Sparkline m={spark(series, color)} label={`${label} trend`} /></div>
+          <div className="row between g8" style={{ alignItems: 'flex-end' }}>
+            <div className="col g4" style={{ minWidth: 0 }}>
+              <span className="kpi" style={{ fontSize: 26 }}>{parts && fmt ? <CountUp value={parts.n} format={fmt} /> : v}</span>
+              <span className={`t-xs w7 ${subCls}`}>{sub}</span>
+            </div>
+            <div style={{ width: 110, flex: 'none' }}><Sparkline m={spark(series, color)} label={`${label} trend`} /></div>
+          </div>
         </div>
-      </div>
-    </Reveal>
+      </Reveal>
+      <Modal open={open} onClose={() => setOpen(false)} title={label} className="lg-solid">
+        <div className="col g16">
+          <div className="row g12">
+            <span className={`icbox icbox-l ${tint}`}><Icon name={icon} size="l" /></span>
+            <div className="col g2 min-w-0">
+              <span className="kpi num">{parts && fmt ? fmt(parts.n) : v}</span>
+              <span className={`t-sm w7 ${subCls}`}>{sub}</span>
+            </div>
+          </div>
+          <div className="card-s p16 col g8">
+            <span className="label">Weekly trend · demo data</span>
+            <TrendChart m={trend} aria={`${label} by week: ${series.map((n, i) => `${trend.pts[i].label} ${unit(n)}`).join(', ')}`} yCaption={label} xCaption="Week of (2027)" />
+          </div>
+          <dl className="card-s ovh m-0">
+            {rows.map(([k, val], i) => (
+              <div key={k} className={`row between g12 ${i < rows.length - 1 ? 'bb' : ''}`} style={{ padding: '10px 14px' }}>
+                <dt className="t-sm muted">{k}</dt><dd className="t-sm w7 num m-0">{val}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="t-xs faint">All figures are demo data, not real statistics.</p>
+          {href && <Link href={href} className="btn btn-primary" onClick={() => setOpen(false)}>{hrefLabel ?? 'Open'}<Icon name="arrow-r" size="s" /></Link>}
+        </div>
+      </Modal>
+    </>
   );
 }

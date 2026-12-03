@@ -17,7 +17,7 @@ const STEPS = [['camera', 'Photograph', 'The field officer photographs the exact
 
 export function Landing() {
   return (
-    <main id="main" className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-4 lg:px-6">
+    <main id="main" className="page [--pw:1280px]">
       <section className="rel ovh r-xl" style={{ minHeight: 440 }}>
         <AiImage img={IMG.t3} tag="full" className="fill" style={{ position: 'absolute', inset: 0 }} />
         <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(15,42,32,0.78),rgba(15,42,32,0.25))]" aria-hidden />

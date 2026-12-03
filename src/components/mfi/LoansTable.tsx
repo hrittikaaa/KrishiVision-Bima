@@ -27,7 +27,7 @@ export function LoansTable() {
   const dr = all.find((x) => x.id === open);
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-3 pb-6 pt-3 md:px-4 lg:px-6">
+    <div className="page">
       <PageHeader kicker="Portfolio" title="Insured loans" sub="Crop loans with bundled KrishiVision Bima cover" cta={{ label: 'Portfolio map', href: '/mfi/map/' }} />
       <div className="col g14 mt-4">
         <Reveal className="dcard !flex-row flex-wrap items-center gap-2.5 !p-3">

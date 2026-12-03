@@ -1,13 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { OFFICER_FARMERS } from '@/data/farmers';
 import type { BadgeKind } from '@/lib/types';
 import { useDemo } from '@/store/demo';
+import { useUi } from '@/store/ui';
 
 const RAHIM_STATUS: Record<string, [string, BadgeKind]> = {
   none: ['Claim to file', 'b-amber'], queued: ['Claim saved offline', 'b-amber'], verifying: ['AI verifying', 'b-sky'], review: ['With insurer', 'b-sky'],
@@ -16,7 +16,8 @@ const RAHIM_STATUS: Record<string, [string, BadgeKind]> = {
 
 export function FarmerList() {
   const { stage, reg, plot, pushToast } = useDemo();
-  const [q, setQ] = useState('');
+  const q = useUi((s) => s.farmerQ);
+  const setQ = useUi((s) => s.setFarmerQ);
   const [rs, rb] = RAHIM_STATUS[stage];
   const rows = [
     { id: 'rahim', ini: 'RU', name: 'Rahim Uddin', place: 'Shibpur, Fenarbak', plot: 'PLT-…0417-A', status: rs, badge: rb, photos: '4 of 4 photos', href: '/officer/farmers/rahim/' },
@@ -25,7 +26,7 @@ export function FarmerList() {
   ].filter((f) => !q.trim() || `${f.name} ${f.place} ${f.plot}`.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6">
+    <div className="page">
       <PageHeader desktopOnly kicker="Jamalganj · 42 farmers" title="My farmers" />
       <div className="col g12 lg:mt-4">
         <label className="row g8 card-s" style={{ padding: '0 12px', background: '#fff' }}>

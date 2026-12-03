@@ -19,7 +19,7 @@ export function FarmerHome() {
   const bnp = bn ? { lang: 'bn' } : {};
   const card = claimCardFor(stage, lang);
   return (
-    <div className={`mx-auto w-full max-w-[1100px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6 ${bn ? "bn" : ""}`}>
+    <div className={`page ${bn ? "bn" : ""}`}>
       <PageHeader desktopOnly kicker={t.appSub} title={t.name} sub={t.hello} />
       <div className="col g14 lg:mt-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
         <div className="col g14">

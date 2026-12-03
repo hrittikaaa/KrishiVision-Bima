@@ -15,7 +15,7 @@ import { bd } from '@/lib/format';
 import { useDemo } from '@/store/demo';
 
 const useBn = () => { const lang = useDemo((s) => s.lang); const bn = lang === 'bn'; return { lang, bn, cls: bn ? 'bn' : '', lp: bn ? { lang: 'bn' } : {} }; };
-const wrap = (bn: boolean) => `mx-auto w-full max-w-[920px] px-4 pb-6 pt-2 lg:px-6 lg:pt-6 ${bn ? 'bn' : ''}`;
+const wrap = (bn: boolean) => `page [--pw:920px] ${bn ? 'bn' : ''}`;
 
 export function Welcome() {
   const { bn, lp } = useBn();

@@ -111,7 +111,7 @@ export function settleRowsFor(stage: Stage): (SettleRow & { rahim?: boolean })[]
 }
 
 // ---------- overview KPIs ----------
-export interface MfiKpi { label: string; v: number | string; sub: string; subCls: string; icon: IconName; tint: string; series: number[]; color: string; highlight?: boolean }
+export interface MfiKpi { label: string; v: number | string; sub: string; subCls: string; icon: IconName; tint: string; series: number[]; color: string; highlight?: boolean; href?: string; hrefLabel?: string }
 
 export function mfiKpis(stage: Stage, regDone: boolean): MfiKpi[] {
   const s = synced(stage) ? 1 : 0;
@@ -119,11 +119,11 @@ export function mfiKpis(stage: Stage, regDone: boolean): MfiKpi[] {
   const reg = regDone ? 1 : 0;
   const paid = stage === 'paid';
   return [
-    { label: 'Total insured farmers', v: 2180 + reg, sub: regDone ? '+1 enrolled today' : 'Sunamganj 1,240', subCls: regDone ? 'c-leaf' : 'faint', icon: 'users', tint: 'tint c-forest', series: [1960, 2010, 2075, 2120, 2160, 2180 + reg], color: '#1F4D3A' },
-    { label: 'Active crop loans', v: 'Tk 3.12 crore', sub: '2,180 loans', subCls: 'faint', icon: 'bank', tint: 'tint-sky c-sky', series: [2.6, 2.75, 2.88, 2.97, 3.06, 3.12], color: '#2E8FB8' },
-    { label: 'Total insured portfolio', v: 'Tk 4.99 crore', sub: 'Sum insured', subCls: 'faint', icon: 'shield', tint: 'tint-leaf c-leaf', series: [4.1, 4.4, 4.6, 4.75, 4.9, 4.99], color: '#3E9B57' },
-    { label: 'Claims submitted', v: 130 + s, sub: s ? '+1 · Rahim Uddin' : 'Boro 2027', subCls: s ? 'c-amber' : 'faint', icon: 'file-plus', tint: 'tint-amber c-amber', series: [2, 4, 7, 12, 61, 130 + s], color: '#D69A22' },
-    { label: 'Claims approved', v: 97 + ap, sub: ap ? '+1 today' : '75% approval rate', subCls: ap ? 'c-leaf' : 'faint', icon: 'check-circle', tint: 'tint-leaf c-leaf', series: [1, 3, 5, 9, 44, 97 + ap], color: '#3E9B57' },
-    { label: 'Loans recovered via insurance', v: paid ? 'Tk 24.9 lakh' : 'Tk 24.6 lakh', sub: paid ? '+Tk 26,250 today' : 'Applied to loans', subCls: paid ? 'c-leaf' : 'faint', icon: 'repay', tint: 'tint c-forest', series: [0.4, 0.9, 1.5, 3.8, 7.2, paid ? 24.86 : 24.6], color: '#1F4D3A', highlight: paid },
+    { label: 'Total insured farmers', href: '/mfi/loans/', hrefLabel: 'Open insured loans', v: 2180 + reg, sub: regDone ? '+1 enrolled today' : 'Sunamganj 1,240', subCls: regDone ? 'c-leaf' : 'faint', icon: 'users', tint: 'tint c-forest', series: [1960, 2010, 2075, 2120, 2160, 2180 + reg], color: '#1F4D3A' },
+    { label: 'Active crop loans', href: '/mfi/loans/', hrefLabel: 'Open insured loans', v: 'Tk 3.12 crore', sub: '2,180 loans', subCls: 'faint', icon: 'bank', tint: 'tint-sky c-sky', series: [2.6, 2.75, 2.88, 2.97, 3.06, 3.12], color: '#2E8FB8' },
+    { label: 'Total insured portfolio', href: '/mfi/map/', hrefLabel: 'Open portfolio map', v: 'Tk 4.99 crore', sub: 'Sum insured', subCls: 'faint', icon: 'shield', tint: 'tint-leaf c-leaf', series: [4.1, 4.4, 4.6, 4.75, 4.9, 4.99], color: '#3E9B57' },
+    { label: 'Claims submitted', href: '/mfi/loans/', hrefLabel: 'Open insured loans', v: 130 + s, sub: s ? '+1 · Rahim Uddin' : 'Boro 2027', subCls: s ? 'c-amber' : 'faint', icon: 'file-plus', tint: 'tint-amber c-amber', series: [2, 4, 7, 12, 61, 130 + s], color: '#D69A22' },
+    { label: 'Claims approved', href: '/mfi/payouts/', hrefLabel: 'Open payouts & recovery', v: 97 + ap, sub: ap ? '+1 today' : '75% approval rate', subCls: ap ? 'c-leaf' : 'faint', icon: 'check-circle', tint: 'tint-leaf c-leaf', series: [1, 3, 5, 9, 44, 97 + ap], color: '#3E9B57' },
+    { label: 'Loans recovered via insurance', href: '/mfi/payouts/', hrefLabel: 'Open payouts & recovery', v: paid ? 'Tk 24.9 lakh' : 'Tk 24.6 lakh', sub: paid ? '+Tk 26,250 today' : 'Applied to loans', subCls: paid ? 'c-leaf' : 'faint', icon: 'repay', tint: 'tint c-forest', series: [0.4, 0.9, 1.5, 3.8, 7.2, paid ? 24.86 : 24.6], color: '#1F4D3A', highlight: paid },
   ];
 }
