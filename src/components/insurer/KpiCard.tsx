@@ -74,7 +74,7 @@ export function KpiCard({ label, v, icon, tint, sub, subCls, series, color, inde
             <span className="label">Weekly trend · demo data</span>
             <TrendChart m={trend} aria={`${label} by week: ${series.map((n, i) => `${trend.pts[i].label} ${unit(n)}`).join(', ')}`} yCaption={label} xCaption="Week of (2027)" />
           </div>
-          <dl className="card-s ovh m-0">
+          <dl className="card-s ovh m-0 kv-rows">
             {rows.map(([k, val], i) => (
               <div key={k} className={`row between g12 ${i < rows.length - 1 ? 'bb' : ''}`} style={{ padding: '10px 14px' }}>
                 <dt className="t-sm muted">{k}</dt><dd className="t-sm w7 num m-0">{val}</dd>

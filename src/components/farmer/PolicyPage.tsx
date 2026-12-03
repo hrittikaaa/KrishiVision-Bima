@@ -22,7 +22,7 @@ export function PolicyPage() {
         <div className="col g14">
           <h1 className={`h1 lg:hidden ${bn ? 'bn' : ''}`} lang={bn ? 'bn' : undefined} style={{ fontSize: 26 }}>{t.policyTitle}</h1>
           <Reveal index={1}>
-            <dl className="card ovh m-0">
+            <dl className="card ovh m-0 kv-rows">
               {policyRows(lang).map((r) => (
                 <div key={r.k} className="row between g12 bb" style={{ padding: '13px 16px' }}>
                   <dt className="row g8 muted t-sm"><Icon name={r.icon} size="s" /><span {...bnp}>{r.k}</span></dt>

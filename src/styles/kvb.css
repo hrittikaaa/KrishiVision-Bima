@@ -105,14 +105,55 @@ textarea.input{padding:12px 14px;min-height:96px;resize:vertical;line-height:1.5
 .bar{height:8px;border-radius:99px;background:rgba(20,32,43,.08);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:99px;background:var(--leaf);transform-origin:left;animation:kvGrow 1s var(--ease) both}
 .bar-s{height:6px}
-/* table */
+/* ---- table system ----
+   One look for three shapes: .tbl (real <table>), .tlist (list of rows) and .kv-rows (label / value rows).
+   Restyle every table in the app from the tokens on the first rule.
+   Row state is set with markup, not per-table CSS:  class="hl" = fresh row,  data-tone="risk|warn" = flagged row. */
+.tbl,.tlist,.kv-rows{--t-line:var(--line);--t-hover:#EEF5EE;--t-accent:var(--leaf);--t-fresh:#E8F3EA;--t-risk:#FBEEEA;--t-warn:#FCF4E1;--t-head-a:#25593F;--t-head-b:#193F2F}
 .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
-.tbl th{z-index:1;text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);font-weight:700;padding:12px 14px;border-bottom:1px solid var(--line);background:#FBFAF6;white-space:nowrap;position:sticky;top:0}
-.tbl td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.tbl th{z-index:1;text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.92);font-weight:700;padding:13px 14px;background:linear-gradient(180deg,var(--t-head-a),var(--t-head-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.2);white-space:nowrap;position:sticky;top:0}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--t-line);vertical-align:middle;white-space:nowrap;position:relative;transition:background-color .2s var(--ease)}
 .tbl td.wrap-ok{white-space:normal}
-.kv .tbl tbody tr{transition:background .15s}
-.kv .tbl tbody tr:hover{background:#F6F8F3}
-.tbl tr.hl td{background:#EEF6EF}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tlist{list-style:none;margin:0;padding:0}
+.tlist>li{position:relative;border-bottom:1px solid var(--t-line);transition:background-color .2s var(--ease)}
+.tlist>li:last-child{border-bottom:0}
+.kv-rows>div:last-child{border-bottom:0}
+.kv-rows>div{transition:background-color .2s var(--ease)}
+/* accent rail: slides in on hover, stays on for fresh and flagged rows */
+.tbl td:first-child::before,.tlist>li::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--t-accent);transform:scaleY(0);transition:transform .22s var(--ease);pointer-events:none}
+@media (hover:hover){
+.tbl tbody tr:hover td,.tlist>li:hover,.kv-rows>div:hover{background-color:var(--t-hover)}
+.tbl tbody tr:hover td:first-child::before,.tlist>li:hover::before{transform:scaleY(1)}
+}
+/* fresh row: tinted, rail on, glow that settles */
+.tbl tbody tr.hl td,.tlist>li.hl{background-color:var(--t-fresh)}
+.tbl tbody tr.hl td{animation:kvRowGlow 2.2s var(--ease) .35s backwards}
+.tbl tr.hl td:first-child::before,.tlist>li.hl::before{transform:scaleY(1)}
+/* flagged rows */
+.tbl tbody tr[data-tone=risk] td{background-color:var(--t-risk)}
+.tbl tbody tr[data-tone=warn] td{background-color:var(--t-warn)}
+.tbl tr[data-tone=risk] td:first-child::before{background:var(--coral);transform:scaleY(1)}
+.tbl tr[data-tone=warn] td:first-child::before{background:var(--amber);transform:scaleY(1)}
+@media (hover:hover){.tbl tbody tr[data-tone=risk]:hover td{background-color:#F9E4DE}.tbl tbody tr[data-tone=warn]:hover td{background-color:#FAEDCB}}
+/* rows fade in one after another on first view (opacity only, so shared-element transitions stay accurate) */
+:is(.tbl tbody>tr,.tlist>li,.kv-rows>div){animation:kvFade0 .4s var(--ease) calc(var(--i,0)*32ms) both}
+:is(.tbl tbody>tr,.tlist>li,.kv-rows>div):nth-child(2){--i:1}
+:is(.tbl tbody>tr,.tlist>li,.kv-rows>div):nth-child(3){--i:2}
+:is(.tbl tbody>tr,.tlist>li,.kv-rows>div):nth-child(4){--i:3}
+:is(.tbl tbody>tr,.tlist>li,.kv-rows>div):nth-child(5){--i:4}
+:is(.tbl tbody>tr,.tlist>li,.kv-rows>div):nth-child(6){--i:5}
+:is(.tbl tbody>tr,.tlist>li,.kv-rows>div):nth-child(7){--i:6}
+:is(.tbl tbody>tr,.tlist>li,.kv-rows>div):nth-child(8){--i:7}
+:is(.tbl tbody>tr,.tlist>li,.kv-rows>div):nth-child(n+9){--i:8}
+.tlist>li.hl{animation:kvFade0 .4s var(--ease) calc(var(--i,0)*32ms) both,kvRowGlow 2.2s var(--ease) .35s backwards}
+@keyframes kvRowGlow{from{background-color:rgba(62,155,87,.34)}}
+/* a value cell that carries its own bar (share, confidence, recovery) */
+.cellbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;width:100%}
+.cellbar .bar{flex:0 1 120px;min-width:56px}
+.cellbar .bar>i{animation-duration:.9s;animation-delay:calc(var(--i,0)*32ms + .25s)}
+.cellbar>b{min-width:3.2ch;text-align:right;font-weight:700}
+.cellbar[data-strong] .bar>i{background:linear-gradient(90deg,var(--leaf),var(--forest));box-shadow:0 0 10px rgba(62,155,87,.45)}
 /* nav */
 .nav-i{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;font-weight:600;color:rgba(255,255,255,.74);width:100%;text-align:left;transition:all .2s var(--ease)}
 .kv .nav-i:hover{background:rgba(255,255,255,.08);color:#fff}
@@ -242,3 +283,7 @@ textarea.input{padding:12px 14px;min-height:96px;resize:vertical;line-height:1.5
 .kv svg [role=button]:focus-visible,.kv svg [role=button]:focus{outline:none}
 .kv svg path[role=button]:focus-visible{stroke:#14202B;stroke-width:4}
 .kv svg g[role=button]:focus-visible>circle:last-child{stroke:#14202B;stroke-width:5}
+/* settlement queue rows */
+.payq{padding:12px 16px;text-align:left;min-height:64px;transition:background .15s}
+.kv .payq:hover{background:#F6F8F3}
+.kv .payq.on{background:var(--leaf-50);box-shadow:inset 3px 0 0 var(--forest)}

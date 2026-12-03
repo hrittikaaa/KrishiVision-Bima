@@ -1,7 +1,7 @@
 import type { IconName } from '@/components/ui/Icon';
 import { UNI, UPA } from '@/data/geo';
 import type { RegForm } from '@/data/farmers';
-import { LOANS, SETTLE_ROWS, TRX_ID, LOAN_REF, APPROVED, LOAN, BKASH, type LoanRow, type SettleRow } from '@/data/loans';
+import { LOANS, SETTLE_ROWS, TRX_ID, LOAN_REF, OUTSTANDING_NOTE, APPROVED, LOAN, BKASH, type LoanRow, type SettleRow } from '@/data/loans';
 import { loanNum } from './officer';
 import { tk } from './format';
 import type { BadgeKind, Stage } from './types';
@@ -88,7 +88,19 @@ export function loanHistory(row: LoanRow, stage: Stage): { t: string; when: stri
 }
 
 // ---------- payouts ----------
-export function payoutView(stage: Stage) {
+export interface PayoutView {
+  st: string; stBadge: BadgeKind; stIcon: IconName;
+  s1: string; s1Badge: BadgeKind; s2: string; s2Badge: BadgeKind; s3: string; s3Badge: BadgeKind;
+  note: string; approved: string; loan: string; bkash: string;
+  /** Only the live claim (Rahim) can be settled from this page. */
+  canSettle: boolean; paid: boolean;
+  subs: [string, string, string];
+  /** Share of the payout that clears the loan, in percent (one decimal). */
+  loanPct: number;
+}
+const pct = (part: number, whole: number) => Math.round((part / whole) * 1000) / 10;
+
+export function payoutView(stage: Stage): PayoutView {
   const W: Record<Stage, [string, BadgeKind, IconName, string, BadgeKind, string, BadgeKind, string, BadgeKind, string]> = {
     none: ['No claim filed', 'b-gray', 'info', 'Not filed', 'b-gray', 'Not due', 'b-gray', 'No payout', 'b-gray', "When a claim is approved, the payout settles the outstanding loan first. The remainder is sent to the farmer's bKash."],
     queued: ['No claim received', 'b-gray', 'info', 'Not received', 'b-gray', 'Not due', 'b-gray', 'No payout', 'b-gray', "The claim is still on the field officer's phone and has not reached the insurer."],
@@ -101,7 +113,34 @@ export function payoutView(stage: Stage) {
   };
   const [st, stBadge, stIcon, s1, s1Badge, s2, s2Badge, s3, s3Badge, note] = W[stage];
   const wf = waterfall(APPROVED, LOAN);
-  return { st, stBadge, stIcon, s1, s1Badge, s2, s2Badge, s3, s3Badge, note, approved: tk(APPROVED), loan: tk(wf.loan), bkash: tk(wf.bkash), canSettle: stage === 'approved', paid: stage === 'paid' };
+  return {
+    st, stBadge, stIcon, s1, s1Badge, s2, s2Badge, s3, s3Badge, note, approved: tk(APPROVED), loan: tk(wf.loan), bkash: tk(wf.bkash), canSettle: stage === 'approved', paid: stage === 'paid',
+    subs: ['Severe band (70–80% loss) × 75% of Tk 40,000 sum insured', OUTSTANDING_NOTE, 'bKash wallet 017••••4721 (verified at enrolment)'], loanPct: pct(wf.loan, APPROVED),
+  };
+}
+
+/** Detail view for a seeded settlement row. Uses only the row's own amounts and status. */
+export function settlementView(r: SettleRow): PayoutView {
+  const done = r.status === 'Completed';
+  return {
+    st: r.status, stBadge: done ? 'b-green' : 'b-amber', stIcon: done ? 'check-circle' : 'hourglass',
+    s1: 'Approved', s1Badge: 'b-green',
+    s2: done ? 'Loan settled' : 'Settling', s2Badge: done ? 'b-green' : 'b-amber',
+    s3: done ? 'Sent to bKash' : 'Released after settlement', s3Badge: done ? 'b-green' : 'b-gray',
+    note: done ? "The loan was settled first and the remainder was sent to the farmer's bKash." : 'Settlement is in progress. The remainder is released once the loan is cleared.',
+    approved: tk(r.approved), loan: tk(r.loan), bkash: tk(r.bkash), canSettle: false, paid: done,
+    subs: ['Approved by the insurer', 'Applied to the outstanding loan', "Remainder to the farmer's bKash"], loanPct: pct(r.loan, r.approved),
+  };
+}
+
+export interface QueueItem { id: string; name: string; amount: number; status: string; badge: BadgeKind; live: boolean }
+/** Settlement queue: the live claim (Rahim, driven by the demo stage) first, then the seeded settlements. */
+export function payoutQueue(stage: Stage): QueueItem[] {
+  const w = payoutView(stage);
+  return [
+    { id: 'CLM-B27-0093', name: 'Rahim Uddin', amount: APPROVED, status: w.st, badge: w.stBadge, live: true },
+    ...SETTLE_ROWS.map((r): QueueItem => ({ id: r.id, name: r.name, amount: r.approved, status: r.status, badge: r.status === 'Completed' ? 'b-green' : 'b-amber', live: false })),
+  ];
 }
 
 export function settleRowsFor(stage: Stage): (SettleRow & { rahim?: boolean })[] {

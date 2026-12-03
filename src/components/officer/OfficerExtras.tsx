@@ -36,7 +36,7 @@ export function FarmerProfile({ id }: { id: string }) {
         <Reveal className="card p16 col g12">
           <div className="col g12">
             <div className="row g12"><span className="icbox icbox-l" style={{ background: 'var(--sage)', color: 'var(--forest)', fontWeight: 800 }}>{p.ini}</span><div className="col"><h1 className="h3">{p.name}</h1><span className="t-xs muted">{p.place}</span></div></div>
-            <dl className="card ovh m-0">{[row('Policy ID', p.policy), row('Plot', p.plot), row('Mobile / bKash', p.phone), row('Crop loan', tk(p.loan)), row('Sum insured (illustrative)', tk(insuranceFor(p.loan).sumInsured)), row('Photos on record', `${p.photos} of 4`), row('Status', p.status)]}</dl>
+            <dl className="card ovh m-0 kv-rows">{[row('Policy ID', p.policy), row('Plot', p.plot), row('Mobile / bKash', p.phone), row('Crop loan', tk(p.loan)), row('Sum insured (illustrative)', tk(insuranceFor(p.loan).sumInsured)), row('Photos on record', `${p.photos} of 4`), row('Status', p.status)]}</dl>
           </div>
         </Reveal>
         <Reveal index={1} className="col g10">
@@ -64,7 +64,7 @@ export function RegSuccess() {
         <Reveal className="card p20 col g12" >
           <div className="col g12">
             <div className="row g10"><span className="icbox icbox-l" style={{ background: 'var(--leaf-50)', color: 'var(--leaf-t)' }}><Icon name="check-circle" size="l" /></span><div className="col"><h1 className="h2">{reg.name} is enrolled</h1><span className="t-xs muted">{online ? 'Synced to the insurer and the MFI.' : 'Saved on this phone — it will sync when online.'}</span></div></div>
-            <dl className="card ovh m-0">{[row('Policy ID', 'KVB-POL-B27-00431'), row('MFI loan reference', 'HU-JML-AG-25-1203'), row('Crop · season', 'Boro rice · Boro 2027'), row('MFI / branch', reg.mfi), row('Crop loan', tk(loan)), row('Sum insured (illustrative)', tk(ins.sumInsured)), row('Premium, inside the loan', tk(ins.premium)), row('Policy period', '1 Jan – 31 May 2027')]}</dl>
+            <dl className="card ovh m-0 kv-rows">{[row('Policy ID', 'KVB-POL-B27-00431'), row('MFI loan reference', 'HU-JML-AG-25-1203'), row('Crop · season', 'Boro rice · Boro 2027'), row('MFI / branch', reg.mfi), row('Crop loan', tk(loan)), row('Sum insured (illustrative)', tk(ins.sumInsured)), row('Premium, inside the loan', tk(ins.premium)), row('Policy period', '1 Jan – 31 May 2027')]}</dl>
             <div className="row start g10 tint-sky r-m" style={{ padding: '12px 14px' }}><Icon name="info" className="c-sky" /><span className="t-sm">Next: walk the field boundary with the farmer and fix a marker stick. The baseline photo is due within 7 days.</span></div>
             <Link href="/officer/plot/" className="btn btn-lg btn-primary"><Icon name="map" />Register plot boundary</Link>
           </div>
@@ -129,7 +129,7 @@ export function Profile() {
         <Reveal className="card p16 col g12">
           <div className="col g12">
             <div className="row g12"><span className="icbox icbox-l" style={{ background: 'var(--sage)', color: 'var(--forest)', fontWeight: 800 }}>NA</span><div className="col"><h1 className="h3">{OFFICER.name}</h1><span className="t-xs muted">Field Officer · {OFFICER.area}</span></div></div>
-            <dl className="card ovh m-0">{[row('Phone', OFFICER.phone), row('Device', OFFICER.device), row('Connection', online ? 'Online' : 'Offline (simulated)'), row('Waiting to sync', `${queue.length} items`), row('Last sync', `${lastSync} today`)]}</dl>
+            <dl className="card ovh m-0 kv-rows">{[row('Phone', OFFICER.phone), row('Device', OFFICER.device), row('Connection', online ? 'Online' : 'Offline (simulated)'), row('Waiting to sync', `${queue.length} items`), row('Last sync', `${lastSync} today`)]}</dl>
           </div>
         </Reveal>
         <Reveal index={1} className="col g10">

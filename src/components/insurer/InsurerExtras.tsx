@@ -37,14 +37,14 @@ export function Policies() {
                 </tr>))}</tbody>
             </table>
           </div>
-          <ul className="col lg:hidden">{rows.map((r) => (
-            <li key={r.id} className="bb"><button type="button" className="col g6 w100" style={{ padding: '14px 16px', textAlign: 'left', minHeight: 44 }} onClick={() => setOpen(r.id)}>
+          <ul className="col tlist lg:hidden">{rows.map((r) => (
+            <li key={r.id}><button type="button" className="col g6 w100" style={{ padding: '14px 16px', textAlign: 'left', minHeight: 44 }} onClick={() => setOpen(r.id)}>
               <span className="row between"><span className="mono w7">{r.policy}</span><span className={`badge ${r.claim[1]}`}>{r.claim[0]}</span></span><span className="t-md w7">{r.name}</span><span className="t-xs muted">{r.place} · Sum insured {tk(Math.round(r.loan * 1.6))}</span>
             </button></li>))}</ul>
         </DCard>
       </div>
       <Sheet open={!!dr} onClose={() => setOpen(null)} title={dr ? `Policy ${dr.policy}` : ''} side="bottom">
-        {dr && <dl className="card ovh m-0">{[['Farmer', dr.name], ['Location', dr.place], ['Crop', 'Boro rice · 2027'], ['Sum insured (illustrative)', tk(Math.round(dr.loan * 1.6))], ['Premium (in the loan)', tk(Math.round(dr.loan * 0.032))], ['Policy period', '1 Jan – 31 May 2027'], ['Claim', dr.claim[0]]].map(([k, v]) => <div key={k} className="row between g12 bb" style={{ padding: '10px 14px' }}><dt className="t-sm muted">{k}</dt><dd className="t-sm w7 m-0" style={{ textAlign: 'right' }}>{v}</dd></div>)}</dl>}
+        {dr && <dl className="card ovh m-0 kv-rows">{[['Farmer', dr.name], ['Location', dr.place], ['Crop', 'Boro rice · 2027'], ['Sum insured (illustrative)', tk(Math.round(dr.loan * 1.6))], ['Premium (in the loan)', tk(Math.round(dr.loan * 0.032))], ['Policy period', '1 Jan – 31 May 2027'], ['Claim', dr.claim[0]]].map(([k, v]) => <div key={k} className="row between g12 bb" style={{ padding: '10px 14px' }}><dt className="t-sm muted">{k}</dt><dd className="t-sm w7 m-0" style={{ textAlign: 'right' }}>{v}</dd></div>)}</dl>}
       </Sheet>
     </div>
   );
@@ -91,7 +91,7 @@ export function DecisionLetter({ id }: { id: string }) {
       <Reveal className="card p24 col g16 mt-3">
         <div className="col g16">
           <div className="row between wrap g12"><div className="col"><span className="label">Sabuj General Insurance (demo) · decision record</span><h1 className="h1">{approved ? 'Claim approved' : 'Claim rejected'}</h1><span className="mono w7">CLM-B27-0093</span></div><span className={`badge ${approved ? 'b-green' : 'b-red'}`} style={{ height: 30, fontSize: 13 }}><Icon name={approved ? 'check-circle' : 'x-circle'} />{approved ? 'Approved' : 'Rejected'}</span></div>
-          <dl className="card ovh m-0">{[['Farmer', 'Rahim Uddin · Shibpur, Fenarbak, Jamalganj'], ['Policy', 'KVB-POL-B27-00417'], ['Event', 'Flash flood · 11 Apr 2027'], ['Decision-maker', 'Farhana Islam, claims assessor'], ['AI recommendation', 'Approve · confidence 0.91 (advisory only)'], ['Amount', approved ? 'Tk 30,000 → loan first, remainder to bKash' : 'No payout']].map(([k, v]) => <div key={k} className="row between g12 bb" style={{ padding: '10px 14px' }}><dt className="t-sm muted">{k}</dt><dd className="t-sm w7 m-0" style={{ textAlign: 'right' }}>{v}</dd></div>)}</dl>
+          <dl className="card ovh m-0 kv-rows">{[['Farmer', 'Rahim Uddin · Shibpur, Fenarbak, Jamalganj'], ['Policy', 'KVB-POL-B27-00417'], ['Event', 'Flash flood · 11 Apr 2027'], ['Decision-maker', 'Farhana Islam, claims assessor'], ['AI recommendation', 'Approve · confidence 0.91 (advisory only)'], ['Amount', approved ? 'Tk 30,000 → loan first, remainder to bKash' : 'No payout']].map(([k, v]) => <div key={k} className="row between g12 bb" style={{ padding: '10px 14px' }}><dt className="t-sm muted">{k}</dt><dd className="t-sm w7 m-0" style={{ textAlign: 'right' }}>{v}</dd></div>)}</dl>
           <div className="col g8"><span className="label">Evidence checklist</span>{['Photo quality passed', 'Same plot confirmed (0.88 similarity)', 'Severe damage classified', 'Satellite flood corroborated (area level only)'].map((e) => <span key={e} className="row g8 t-sm"><Icon name="check-circle" size="s" className="c-leaf" />{e}</span>)}</div>
           <div className="col g8"><span className="label">Audit trail</span><ol className="col g10">{audit.map(([when, what]) => <li key={what} className="row start g10"><span className="dot" style={{ background: 'var(--sky)', marginTop: 6 }} /><span className="col"><span className="t-sm w6">{what}</span><span className="t-xs faint">{when}</span></span></li>)}</ol></div>
           <p className="t-xs faint">Demo record. Figures are illustrative.</p>

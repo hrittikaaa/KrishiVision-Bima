@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles/kvb.css"
+        ],
+        "createdAt": "2026-12-03T11:22:19.085Z",
+        "reason": "assistant decision, not individually confirmed by user: 3px inset row-state rail (hover/fresh/flagged) on table rows, not a card border; part of the table design the user asked to proceed with"
+      }
+    ]
+  }
+}

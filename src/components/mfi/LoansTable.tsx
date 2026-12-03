@@ -73,7 +73,7 @@ export function LoansTable() {
         {dr && (
           <div className="col g14">
             <div className="row g12"><span className="icbox icbox-l tint c-forest" style={{ fontWeight: 800 }}>{ini(dr.name)}</span><div className="col"><span className="h2">{dr.name}</span><span className="t-xs muted">{dr.place}</span></div></div>
-            <dl className="card ovh m-0">
+            <dl className="card ovh m-0 kv-rows">
               {[['Policy ID', dr.policy], ['MFI loan reference', dr.ref], ['Crop loan', tk(dr.loan)], ['Disbursed', dr.fresh ? 'Today' : '6 Jan 2027'], ['Premium (in loan)', tk(Math.round(dr.loan * 0.032))], ['Sum insured', tk(Math.round(dr.loan * 1.6))], ['Repayment', dr.rep[0]], ['Claim', dr.claim[0]]].map(([k, v]) => (
                 <div key={k} className="row between g12 bb" style={{ padding: '10px 14px' }}><dt className="t-sm muted">{k}</dt><dd className="t-sm w7 m-0" style={{ textAlign: 'right' }}>{v}</dd></div>
               ))}

@@ -81,7 +81,7 @@ export function RegisterWizard() {
         {!reg.done && reg.step === 3 && (
           <div className="col g14 in lg:max-w-2xl">
             <div className="col g4"><h2 className="h2">Review &amp; enrol</h2><p className="t-sm muted">Read this summary to the farmer before saving.</p></div>
-            <dl className="card ovh m-0">
+            <dl className="card ovh m-0 kv-rows">
               {regSummary(reg).map((r) => (
                 <div key={r.k} className="row between g12 bb" style={{ padding: '12px 14px' }}><dt className="t-sm muted">{r.k}</dt><dd className="t-sm w7 m-0" style={{ textAlign: 'right' }}>{r.v}</dd></div>
               ))}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { loansFor, mfiKpis, payoutView, selectionInfo, settleRowsFor, unionRadius, waterfall } from './mfi';
+import { loansFor, mfiKpis, payoutQueue, payoutView, selectionInfo, settleRowsFor, settlementView, unionRadius, waterfall } from './mfi';
+import { SETTLE_ROWS } from '@/data/loans';
 import { REG_DEFAULT } from '@/data/farmers';
 
 describe('waterfall (loan first)', () => {
@@ -91,4 +92,19 @@ describe('mfiKpis', () => {
     expect(v('approved', false, 'Loans recovered via insurance').v).toBe('Tk 24.6 lakh');
     expect(v('paid', false, 'Loans recovered via insurance').v).toBe('Tk 24.9 lakh');
   });
+});
+
+describe('payout queue and settlement detail', () => {
+  it('puts the live claim first and then the seeded settlements', () => {
+    const q = payoutQueue('review');
+    expect(q.map((x) => x.id)).toEqual(['CLM-B27-0093', 'CLM-B27-0088', 'CLM-B27-0087', 'CLM-B27-0085']);
+    expect(q[0]).toMatchObject({ live: true, status: 'Awaiting insurer decision' });
+    expect(q.slice(1).every((x) => !x.live)).toBe(true);
+  });
+  it("derives a seeded claim's detail from its own row, never settleable", () => {
+    const abdul = SETTLE_ROWS.find((r) => r.name === 'Abdul Kader')!;
+    expect(settlementView(abdul)).toMatchObject({ approved: 'Tk 26,400', loan: 'Tk 23,100', bkash: 'Tk 3,300', canSettle: false, paid: false, st: 'Processing', loanPct: 87.5 });
+    expect(settlementView(SETTLE_ROWS.find((r) => r.status === 'Completed')!)).toMatchObject({ paid: true, s3: 'Sent to bKash' });
+  });
+  it("Rahim's split is 87.5% loan", () => expect(payoutView('approved').loanPct).toBe(87.5));
 });

@@ -92,7 +92,7 @@ export function QueuePage() {
             </table>
           </div>
           {/* mobile / tablet: card list */}
-          <ul className="col lg:hidden">
+          <ul className="col tlist lg:hidden">
             {shown.map((r) => {
               const sm = STATUS_META[r.st];
               const cm = r.conf != null ? confMeta(r.conf) : null;
@@ -108,7 +108,7 @@ export function QueuePage() {
                 </>
               );
               return (
-                <motion.li layoutId={r.rahim && !desktop ? 'claim-0093' : undefined} key={r.id} className={`bb ${r.rahim ? 'tr hl' : ''}`} style={r.rahim ? { background: 'linear-gradient(90deg,rgba(62,155,87,.10),rgba(62,155,87,.03))' } : undefined}>
+                <motion.li layoutId={r.rahim && !desktop ? 'claim-0093' : undefined} key={r.id} className={r.rahim ? 'tr hl' : ''} style={r.rahim ? { animation: 'none' } : undefined}>
                   {r.rahim
                     ? <Link href="/insurer/claims/CLM-B27-0093/" className="col g6" style={{ padding: '14px 16px', minHeight: 44 }}>{body}</Link>
                     : <button type="button" className="col g6 w100" style={{ padding: '14px 16px', textAlign: 'left', minHeight: 44 }} onClick={open(r)}>{body}</button>}
