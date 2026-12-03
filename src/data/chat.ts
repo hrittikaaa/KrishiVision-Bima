@@ -1,10 +1,12 @@
-import { tk } from '@/lib/format';
-import { APPROVED, INSURER_NAME, LOAN, LOAN_PRINCIPAL, LOAN_REF, LOAN_SERVICE_CHARGE, MFI_NAME } from './loans';
+import { INSURER_NAME, MFI_NAME } from './loans';
 
 export type Party = 'insurer' | 'mfi';
 
-export interface ChatMsg { id: number; from: Party; text: string; at: string; auto?: boolean }
-export interface Thread { id: string; title: string; sub: string; msgs: ChatMsg[]; unread: Record<Party, number>; typing: Party | null }
+/** A comment, or a dispute line ('dispute' carries the reason, 'resolved' closes it). `rank` is how far the claim had got when it was written. */
+export interface ChatMsg { id: number; from: Party; text: string; at: string; rank: number; auto?: boolean; kind?: 'dispute' | 'resolved' }
+export interface Dispute { by: Party; reason: string; at: string }
+/** One thread per claim; the thread id is the claim id. */
+export interface Thread { id: string; title: string; sub: string; msgs: ChatMsg[]; unread: Record<Party, number>; typing: Party | null; dispute: Dispute | null }
 
 /** The two people who talk in the demo: the same names the workspace headers show. */
 export const PEOPLE: Record<Party, { name: string; role: string; org: string; ini: string; tint: string }> = {
@@ -12,38 +14,33 @@ export const PEOPLE: Record<Party, { name: string; role: string; org: string; in
   mfi: { name: 'Mahmuda Khatun', role: 'Head of agri-finance', org: MFI_NAME, ini: 'MK', tint: 'tint c-forest' },
 };
 
-/** Seed threads, oldest message first. Unread counts match who spoke last. */
+const DISPUTE_REASON = 'The approved amount does not match the sum insured on our loan record.';
+
+/** Seed threads, oldest message first. Both belong to claims that already exist in the queue. */
 export function seedThreads(): Thread[] {
   return [
     {
-      id: 'clm-0093', title: 'CLM-B27-0093 · Rahim Uddin', sub: 'Loan settlement', typing: null, unread: { insurer: 0, mfi: 1 },
+      id: 'CLM-B27-0092', title: 'CLM-B27-0092 · Jashim Uddin', sub: 'Pest damage · Dharmapasha, Sunamganj', typing: null, dispute: null, unread: { insurer: 1, mfi: 0 },
       msgs: [
-        { id: 1, from: 'insurer', at: '12 Apr, 10:20', text: `Claim CLM-B27-0093 is approved for ${tk(APPROVED)}. Before we release the payout, can you confirm the outstanding balance on loan ${LOAN_REF}?` },
-        { id: 2, from: 'mfi', at: '12 Apr, 10:41', text: `Confirmed: ${tk(LOAN)} outstanding (principal ${tk(LOAN_PRINCIPAL)} plus ${tk(LOAN_SERVICE_CHARGE)} service charge). Please settle the loan first, then send the remainder to the farmer's bKash.` },
-        { id: 3, from: 'insurer', at: '12 Apr, 10:44', text: "Understood. The payout waterfall applies it in that order, and you'll get the settlement receipt." },
+        { id: 1, from: 'insurer', rank: 0, at: '11 Apr, 17:30', text: 'The photo GPS for CLM-B27-0092 is about 380 m outside the registered plot. Can your field team confirm the plot location with the farmer?' },
+        { id: 2, from: 'mfi', rank: 0, at: '11 Apr, 18:05', text: 'Our field officer is visiting tomorrow morning and will resend a corrected pin with a fresh photo.' },
       ],
     },
     {
-      id: 'clm-0092', title: 'CLM-B27-0092 · Escalated', sub: 'Photo outside the plot boundary', typing: null, unread: { insurer: 1, mfi: 0 },
+      id: 'CLM-B27-0088', title: 'CLM-B27-0088 · Abdul Kader', sub: 'Flash flood · Tahirpur, Sunamganj', typing: null, unread: { insurer: 0, mfi: 1 },
+      dispute: { by: 'mfi', reason: DISPUTE_REASON, at: '11 Apr, 10:55' },
       msgs: [
-        { id: 4, from: 'insurer', at: '11 Apr, 17:30', text: 'The photo GPS for CLM-B27-0092 is about 380 m outside the registered plot. Can your field team confirm the plot location with the farmer?' },
-        { id: 5, from: 'mfi', at: '11 Apr, 18:05', text: "Our field officer is visiting tomorrow morning and will resend a corrected pin with a fresh photo." },
-      ],
-    },
-    {
-      id: 'flood-book', title: 'Boro 2027 · Flood exposure', sub: 'Sunamganj unions', typing: null, unread: { insurer: 0, mfi: 1 },
-      msgs: [
-        { id: 6, from: 'mfi', at: '10 Apr, 14:10', text: 'Which Sunamganj unions fall inside the 11–12 Apr flood footprint? We want to flag affected loans early.' },
-        { id: 7, from: 'insurer', at: '10 Apr, 15:02', text: "61% of your Sunamganj book sits in the footprint. I'll send the union list with the next assessment batch." },
+        { id: 3, from: 'mfi', rank: 0, at: '11 Apr, 10:55', kind: 'dispute', text: DISPUTE_REASON },
+        { id: 4, from: 'insurer', rank: 0, at: '11 Apr, 11:20', text: "Thanks. I'm checking the policy schedule against the approved amount and will confirm here." },
       ],
     },
   ];
 }
 
-/** Simulated replies, used in order per thread. Written so either side can send them. */
+/** Simulated replies, used in order per claim. Written so either side can send them. */
 export const REPLIES: Record<string, string[]> = {
-  'clm-0093': ["Noted. I'll check the claim file and come back to you shortly.", 'Thanks, that matches our records.'],
-  'clm-0092': ["Understood. We'll update this thread once we have the corrected location.", 'Thanks. Please keep this thread for the audit trail.'],
-  'flood-book': ['Got it. Sharing the list in the next batch.', 'Thanks, that helps us prioritise follow-ups.'],
+  'CLM-B27-0093': ["Noted. I'll check the claim file and come back to you shortly.", 'Thanks, that matches our records.'],
+  'CLM-B27-0092': ["Understood. We'll update this thread once we have the corrected location.", 'Thanks. Please keep this thread for the audit trail.'],
 };
-export const FALLBACK_REPLY = 'Thanks, noted.';
+export const FALLBACK_REPLIES = ["Noted. I'll check and come back to you shortly.", 'Thanks, that helps.'];
+export const DISPUTE_ACK = 'Acknowledged. We are looking into this and will update the thread.';

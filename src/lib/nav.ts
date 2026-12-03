@@ -9,10 +9,10 @@ export interface NavItem {
   icon: IconName;
   fab?: boolean;
   badge?: 'queue' | 'awaiting' | 'payouts';
-  /** Disabled until the claim has reached the insurer. */
-  needsSync?: boolean;
   /** Path prefix that marks this item active (defaults to href). */
   match?: string;
+  /** Further path prefixes that also mark it active (e.g. a claim review belongs to the queue). */
+  also?: string[];
 }
 
 export const WS_META: Record<Workspace, { label: string; icon: IconName; device: 'Mobile' | 'Desktop'; home: string }> = {
@@ -38,8 +38,7 @@ export const BOTTOM_NAV: Record<Workspace, NavItem[]> = {
   ],
   insurer: [
     { href: '/insurer/', label: 'Overview', icon: 'grid' },
-    { href: '/insurer/queue/', label: 'Queue', icon: 'list', badge: 'awaiting' },
-    { href: '/insurer/claims/CLM-B27-0093/', label: 'Review', icon: 'file-text', needsSync: true, match: '/insurer/claims/' },
+    { href: '/insurer/queue/', label: 'Queue', icon: 'list', badge: 'awaiting', also: ['/insurer/claims/'] },
   ],
   mfi: [
     { href: '/mfi/', label: 'Overview', icon: 'grid' },
@@ -73,8 +72,7 @@ export const RAIL_NAV: Record<Workspace, NavItem[]> = {
   ],
   insurer: [
     { href: '/insurer/', label: 'Overview', icon: 'grid' },
-    { href: '/insurer/queue/', label: 'Claims queue', icon: 'list', badge: 'awaiting' },
-    { href: '/insurer/claims/CLM-B27-0093/', label: 'Claim review · 0093', icon: 'file-text', needsSync: true, match: '/insurer/claims/' },
+    { href: '/insurer/queue/', label: 'Claims queue', icon: 'list', badge: 'awaiting', also: ['/insurer/claims/'] },
     { href: '/insurer/policies/', label: 'Policies', icon: 'shield' },
     { href: '/insurer/assessments/', label: 'Assessments', icon: 'user' },
     { href: '/insurer/reports/', label: 'Reports', icon: 'bar' },
@@ -95,7 +93,7 @@ const norm = (p: string) => (p.endsWith('/') ? p : `${p}/`);
 export function isActive(pathname: string, item: NavItem, ws: Workspace): boolean {
   const path = norm(pathname);
   if (item.href === WS_META[ws].home) return path === item.href;
-  return path.startsWith(item.match ?? item.href);
+  return [item.match ?? item.href, ...(item.also ?? [])].some((p) => path.startsWith(p));
 }
 
 export function workspaceOf(pathname: string): Workspace | null {

@@ -4,42 +4,59 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
 import { PEOPLE } from '@/data/chat';
+import { CLAIM_IDS, claimInfo, claimRank, timeline } from '@/lib/claimEvents';
 import { useChat, type Party } from '@/store/chat';
+import { useDemo } from '@/store/demo';
 
 const THEM: Record<Party, Party> = { insurer: 'mfi', mfi: 'insurer' };
 
-/** Slide-over inbox for the Insurer and MFI workspaces. Both read and write the same threads. */
+/** Slide-over for the Insurer and MFI workspaces: one thread per claim, with the claim's events and comments in a single timeline. */
 export function MessagesPanel({ ws }: { ws: Party }) {
   const threads = useChat((s) => s.threads);
   const open = useChat((s) => s.panelOpen);
   const activeId = useChat((s) => s.activeId);
-  const { closePanel, openThread, back, send, markRead } = useChat.getState();
+  const stage = useDemo((s) => s.stage);
+  const { closePanel, openThread, openClaim, back, send, raiseDispute, resolveDispute, markRead } = useChat.getState();
   const active = threads.find((t) => t.id === activeId) ?? null;
   const them = PEOPLE[THEM[ws]];
   const [draft, setDraft] = useState('');
+  const [raising, setRaising] = useState(false);
+  const [reason, setReason] = useState('');
   const scroller = useRef<HTMLDivElement>(null);
+  const items = active ? timeline(active.id, stage, active.msgs) : [];
+  const rank = active ? claimRank(active.id, stage) : 0;
+  const name = (p: Party) => (p === ws ? 'You' : PEOPLE[p].name);
 
-  // Keep the newest message in view, and mark anything that lands while the thread is open as read.
-  const count = active?.msgs.length ?? 0;
+  // Keep the newest entry in view, and mark anything that lands while the thread is open as read.
+  const count = items.length;
   const typing = active?.typing ?? null;
   useEffect(() => {
     const el = scroller.current;
     if (el) el.scrollTop = el.scrollHeight;
     if (active && active.unread[ws]) markRead(ws, active.id);
   }, [count, typing, activeId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setRaising(false); setReason(''); setDraft(''); }, [activeId]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!active || !draft.trim()) return;
-    send(ws, active.id, draft);
+    send(ws, active.id, draft, rank);
     setDraft('');
   };
+  const submitDispute = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!active || !reason.trim()) return;
+    raiseDispute(ws, active.id, reason, rank);
+    setRaising(false);
+    setReason('');
+  };
+  const unthreaded = CLAIM_IDS.filter((id) => !threads.some((t) => t.id === id));
 
   return (
-    <Sheet open={open} onClose={closePanel} title={active ? 'Conversation' : 'Messages'} side="right">
+    <Sheet open={open} onClose={closePanel} title={active ? 'Claim thread' : 'Messages'} side="right">
       {!active ? (
         <div className="col g12">
-          <p className="t-sm muted">Conversations between {PEOPLE.insurer.org} and {PEOPLE.mfi.org}, about shared claims and loans.</p>
+          <p className="t-sm muted">One thread per claim, shared by {PEOPLE.insurer.org} and {PEOPLE.mfi.org}. Claim events appear in the thread; use it for questions and disputes.</p>
           <div className="card ovh">
             <ul className="tlist">
               {threads.map((t) => {
@@ -50,9 +67,10 @@ export function MessagesPanel({ ws }: { ws: Party }) {
                     <button type="button" className="row g12 w100" style={{ padding: '14px 14px', textAlign: 'left', minHeight: 64 }} onClick={() => openThread(t.id, ws)}>
                       <span className={`icbox icbox-s ${them.tint}`} style={{ fontWeight: 800 }}>{them.ini}</span>
                       <span className="col grow g2" style={{ minWidth: 0 }}>
-                        <span className="row between g8"><span className={`t-sm truncate ${n ? 'w8' : 'w7'}`}>{t.title}</span><span className="t-xs faint none">{last.at}</span></span>
-                        <span className="t-xs muted truncate">{last.from === ws ? 'You: ' : ''}{last.text}</span>
+                        <span className="row between g8"><span className={`t-sm truncate ${n ? 'w8' : 'w7'}`}>{t.title}</span><span className="t-xs faint none">{last?.at ?? ''}</span></span>
+                        <span className="t-xs muted truncate">{last ? `${last.from === ws ? 'You: ' : ''}${last.kind === 'dispute' ? 'Dispute: ' : ''}${last.text}` : 'No comments yet'}</span>
                       </span>
+                      {t.dispute && <span className="badge b-red none">Disputed</span>}
                       {n > 0 && <span className="badge b-forest none" aria-label={`${n} unread`}>{n}</span>}
                     </button>
                   </li>
@@ -60,24 +78,73 @@ export function MessagesPanel({ ws }: { ws: Party }) {
               })}
             </ul>
           </div>
+          {unthreaded.length > 0 && (
+            <label className="col g4">
+              <span className="t-xs w7 muted">Discuss another claim</span>
+              <select className="input" value="" onChange={(e) => e.target.value && openClaim(e.target.value, ws)} aria-label="Discuss another claim">
+                <option value="">Choose a claim…</option>
+                {unthreaded.map((id) => <option key={id} value={id}>{id} · {claimInfo(id)?.farmer}</option>)}
+              </select>
+            </label>
+          )}
           <p className="t-xs faint">Demo: threads live in this browser tab and replies are simulated. Nothing is sent anywhere.</p>
         </div>
       ) : (
         <div className="flex flex-col" style={{ height: 'calc(100dvh - 7.5rem)' }}>
           <div className="row g8 bb" style={{ paddingBottom: 10 }}>
-            <button type="button" className="icon-btn" aria-label="Back to all conversations" onClick={back}><Icon name="chev-l" /></button>
+            <button type="button" className="icon-btn" aria-label="Back to all claim threads" onClick={back}><Icon name="chev-l" /></button>
             <span className="col grow" style={{ minWidth: 0 }}>
               <span className="t-md w7 truncate">{active.title}</span>
-              <span className="t-xs muted truncate">{active.sub} · with {them.name}, {them.org}</span>
+              <span className="t-xs muted truncate">{active.sub}</span>
             </span>
+            {!active.dispute && !raising && <button type="button" className="btn btn-outline btn-sm none" onClick={() => setRaising(true)}><Icon name="alert" size="s" />Raise dispute</button>}
           </div>
-          <div ref={scroller} className="col g10 grow" style={{ overflowY: 'auto', padding: '14px 2px' }} role="log" aria-live="polite" aria-label="Messages in this conversation">
-            {active.msgs.map((m) => {
+
+          {active.dispute && (
+            <div className="row start g10" style={{ marginTop: 10, padding: '10px 12px', borderRadius: 14, background: 'var(--coral-50)', border: '1px solid #F1C8C0' }} role="status">
+              <Icon name="alert" className="c-coral" />
+              <span className="col grow g2" style={{ minWidth: 0 }}>
+                <span className="t-sm w7 c-coral">Dispute open · raised by {name(active.dispute.by)}</span>
+                <span className="t-xs" style={{ overflowWrap: 'anywhere' }}>{active.dispute.reason}</span>
+              </span>
+              <button type="button" className="btn btn-outline btn-sm none" onClick={() => resolveDispute(ws, active.id, rank)}><Icon name="check" size="s" />Mark resolved</button>
+            </div>
+          )}
+          {raising && (
+            <form className="col g8" onSubmit={submitDispute} style={{ marginTop: 10, padding: 12, borderRadius: 14, background: 'var(--coral-50)', border: '1px solid #F1C8C0' }}>
+              <label className="t-sm w7" htmlFor="dispute-reason">What is the dispute about?</label>
+              <input id="dispute-reason" className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. The approved amount does not match our record" autoComplete="off" autoFocus />
+              <span className="row g8"><button type="submit" className="btn btn-primary btn-sm" disabled={!reason.trim()}>Raise dispute</button><button type="button" className="btn btn-ghost btn-sm" onClick={() => { setRaising(false); setReason(''); }}>Cancel</button></span>
+            </form>
+          )}
+
+          <div ref={scroller} className="col g10 grow" style={{ overflowY: 'auto', padding: '14px 2px' }} role="log" aria-live="polite" aria-label="Events and comments on this claim">
+            {items.length === 0 && <p className="t-sm muted" style={{ margin: 'auto', textAlign: 'center' }}>Nothing on this claim yet. Events appear here as it moves, and either side can comment.</p>}
+            {items.map((it) => {
+              if (it.kind === 'event') {
+                const ev = it.ev;
+                return (
+                  <div key={`ev-${ev.key}`} className="row start g10">
+                    <span className={`icbox icbox-s ${ev.tint}`} style={{ width: 28, height: 28 }}><Icon name={ev.icon} size="xs" /></span>
+                    <span className="t-xs grow" style={{ paddingTop: 5 }}><b>{ev.who}</b> {ev.what}<span className="faint"> · {ev.time}</span></span>
+                  </div>
+                );
+              }
+              const m = it.msg;
+              if (m.kind) {
+                const dispute = m.kind === 'dispute';
+                return (
+                  <div key={m.id} className="row start g10">
+                    <span className={`icbox icbox-s ${dispute ? 'tint-coral c-coral' : 'tint-leaf c-leaf'}`} style={{ width: 28, height: 28 }}><Icon name={dispute ? 'alert' : 'check'} size="xs" /></span>
+                    <span className="t-xs grow" style={{ paddingTop: 5, overflowWrap: 'anywhere' }}><b>{name(m.from)}</b> {dispute ? `raised a dispute: ${m.text}` : m.text}<span className="faint"> · {m.at}</span></span>
+                  </div>
+                );
+              }
               const mine = m.from === ws;
               return (
                 <div key={m.id} className="col g2" style={{ alignItems: mine ? 'flex-end' : 'flex-start' }}>
                   <div style={{ maxWidth: '86%', padding: '10px 14px', fontSize: 14, lineHeight: 1.5, borderRadius: mine ? '18px 18px 6px 18px' : '6px 18px 18px 18px', background: mine ? 'var(--forest)' : '#fff', color: mine ? '#fff' : 'var(--ink)', border: mine ? 0 : '1px solid var(--line)', boxShadow: 'var(--sh-1)' }}>{m.text}</div>
-                  <span className="t-xs faint">{mine ? 'You' : PEOPLE[m.from].name} · {m.at}</span>
+                  <span className="t-xs faint">{name(m.from)} · {m.at}</span>
                 </div>
               );
             })}
@@ -88,8 +155,8 @@ export function MessagesPanel({ ws }: { ws: Party }) {
             )}
           </div>
           <form className="row g8" onSubmit={submit} style={{ paddingTop: 10, borderTop: '1px solid var(--line)' }}>
-            <input className="input grow" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message ${them.name}`} aria-label={`Message ${them.name}`} autoComplete="off" />
-            <button type="submit" className="btn btn-primary" style={{ minHeight: 52 }} disabled={!draft.trim()} aria-label="Send message"><Icon name="send" /></button>
+            <input className="input grow" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Comment for ${them.name}`} aria-label={`Comment for ${them.name}`} autoComplete="off" />
+            <button type="submit" className="btn btn-primary" style={{ minHeight: 52 }} disabled={!draft.trim()} aria-label="Send comment"><Icon name="send" /></button>
           </form>
         </div>
       )}

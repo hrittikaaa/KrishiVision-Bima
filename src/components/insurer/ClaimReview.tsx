@@ -42,6 +42,7 @@ function Notice({ icon, title, text, href, cta }: { icon: Parameters<typeof Icon
 export function ClaimReview({ id }: { id: string }) {
   const router = useRouter();
   const stage = useDemo((s) => s.stage);
+  const disputed = useChat((s) => !!s.threads.find((t) => t.id === RAHIM_ID)?.dispute);
   const [cmp, setCmp] = useState(50);
   const [base, setBase] = useState(3);
   const access = reviewAccess(stage);
@@ -62,7 +63,8 @@ export function ClaimReview({ id }: { id: string }) {
             <div className="row g10 wrap"><h1 className="h1">Flash-flood claim · Rahim Uddin</h1><span className={`badge ${sm.badge}`} style={{ height: 28, fontSize: 13 }}><Icon name={sm.icon} />{sm.label}</span></div>
           </div>
           <span className="row g8 wrap">
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => useChat.getState().openThread('clm-0093', 'insurer')}><Icon name="msg" size="s" />Message the MFI</button>
+            {disputed && <span className="badge b-red" style={{ height: 30 }}><Icon name="alert" />Disputed</span>}
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => useChat.getState().openClaim(RAHIM_ID, 'insurer')}><Icon name="msg" size="s" />{disputed ? 'View dispute' : 'Comment or dispute'}</button>
             <span className="badge b-sky" style={{ height: 30 }}><Icon name="cpu" />{aiDone ? 'AI recommends: Approve (0.91)' : 'AI verification running…'}</span>
           </span>
         </motion.div>

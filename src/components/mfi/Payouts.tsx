@@ -17,6 +17,7 @@ const ini = (n: string) => n.split(' ').map((w) => w[0]).join('').slice(0, 2);
 export function Payouts() {
   const { stage, paying, settle } = useDemo();
   const [sel, setSel] = useState('CLM-B27-0093');
+  const disputed = useChat((s) => !!s.threads.find((t) => t.id === 'CLM-B27-0093')?.dispute);
   const queue = payoutQueue(stage);
   const item = queue.find((q) => q.id === sel) ?? queue[0];
   const w = item.live ? payoutView(stage) : settlementView(SETTLE_ROWS.find((r) => r.id === item.id)!);
@@ -59,7 +60,10 @@ export function Payouts() {
               <h2 className="h3">{item.name} · {item.id}</h2>
               {loanRow && <span className="t-sm muted">Loan <span className="mono">{loanRow.ref}</span> · Policy <span className="mono">{loanRow.policy}</span></span>}
             </div>
-            <span className={`badge ${w.stBadge}`} style={{ height: 26, fontSize: 12.5 }}><Icon name={w.stIcon} />{w.st}</span>
+            <span className="row g8 wrap">
+              {item.live && disputed && <span className="badge b-red" style={{ height: 26, fontSize: 12.5 }}><Icon name="alert" />Disputed</span>}
+              <span className={`badge ${w.stBadge}`} style={{ height: 26, fontSize: 12.5 }}><Icon name={w.stIcon} />{w.st}</span>
+            </span>
           </div>
           <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
             {card('1', 'shield', 'Insurance claim approved', w.approved, w.subs[0], w.s1, w.s1Badge, 'linear-gradient(150deg,#E8F4FA,#fff)', '#CDE6F1', 'var(--sky-t)')}
@@ -76,7 +80,7 @@ export function Payouts() {
           <div className="row between wrap g12 tint r-m" style={{ padding: '10px 14px' }}>
             <span className="t-sm" role="status">{w.note}</span>
             {w.canSettle && <button type="button" className="btn btn-primary" onClick={settle} disabled={paying}><Icon name={paying ? 'refresh' : 'repay'} className={paying ? 'spin' : ''} />{paying ? 'Processing settlement…' : 'Settle loan & release bKash payout'}</button>}
-            {item.live && <button type="button" className="btn btn-ghost" onClick={() => useChat.getState().openThread('clm-0093', 'mfi')}><Icon name="msg" />Message the insurer</button>}
+            {item.live && <button type="button" className="btn btn-ghost" onClick={() => useChat.getState().openClaim('CLM-B27-0093', 'mfi')}><Icon name="msg" />{disputed ? 'Dispute open · view thread' : 'Comment or dispute'}</button>}
             {item.live && w.paid && <span className="row g8 wrap"><Link href="/mfi/payouts/receipt/" className="btn btn-ghost"><Icon name="file-text" />Settlement receipt</Link><Link href="/farmer/messages/" className="btn btn-outline"><Icon name="smartphone-sms" />See farmer&apos;s Bangla SMS</Link></span>}
           </div>
           <span className="t-xs faint">{item.live ? 'Amounts beyond the Tk 25,000 loan (sum insured, service charge, payout factor) are illustrative demo figures.' : 'Illustrative demo figures.'}</span>

@@ -111,9 +111,11 @@ textarea.input{padding:12px 14px;min-height:96px;resize:vertical;line-height:1.5
    Row state is set with markup, not per-table CSS:  class="hl" = fresh row,  data-tone="risk|warn" = flagged row. */
 .tbl,.tlist,.kv-rows{--t-line:var(--line);--t-hover:#EEF5EE;--t-accent:var(--leaf);--t-fresh:#E8F3EA;--t-risk:#FBEEEA;--t-warn:#FCF4E1;--t-head-a:#25593F;--t-head-b:#193F2F}
 .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
-.tbl th{z-index:1;text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.92);font-weight:700;padding:13px 14px;background:linear-gradient(180deg,var(--t-head-a),var(--t-head-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.2);white-space:nowrap;position:sticky;top:0}
-.tbl td{padding:13px 14px;border-bottom:1px solid var(--t-line);vertical-align:middle;white-space:nowrap;position:relative;transition:background-color .2s var(--ease)}
+.tbl th{z-index:1;text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.92);font-weight:700;padding:13px 12px;background:linear-gradient(180deg,var(--t-head-a),var(--t-head-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.2);white-space:nowrap;position:sticky;top:0}
+.tbl td{padding:13px 12px;border-bottom:1px solid var(--t-line);vertical-align:middle;white-space:nowrap;position:relative;transition:background-color .2s var(--ease)}
 .tbl td.wrap-ok{white-space:normal}
+/* rows that open something on click get the hand cursor (see rowClick); read-only tables keep the arrow */
+.tbl tbody tr.clickable{cursor:pointer}
 .tbl tbody tr:last-child td{border-bottom:0}
 .tlist{list-style:none;margin:0;padding:0}
 .tlist>li{position:relative;border-bottom:1px solid var(--t-line);transition:background-color .2s var(--ease)}

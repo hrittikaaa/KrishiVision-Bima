@@ -11,6 +11,7 @@ import { LockedState } from '@/components/shared/LockedState';
 import { RAHIM_ID } from '@/data/claims';
 import { tk } from '@/lib/format';
 import { loansFor } from '@/lib/mfi';
+import { rowClick } from '@/lib/rowClick';
 import { gate } from '@/lib/pages';
 import { useDemo } from '@/store/demo';
 
@@ -30,7 +31,7 @@ export function Policies() {
             <table className="tbl" style={{ minWidth: 900 }}>
               <thead><tr><th>Policy ID</th><th>Farmer</th><th>Location</th><th style={{ textAlign: 'right' }}>Sum insured</th><th style={{ textAlign: 'right' }}>Premium</th><th>Status</th><th>Claim</th></tr></thead>
               <tbody>{rows.map((r) => (
-                <tr key={r.id} className={r.id === 'rahim' ? 'hl' : ''}>
+                <tr key={r.id} className={`clickable ${r.id === 'rahim' ? 'hl' : ''}`} onClick={rowClick(() => setOpen(r.id))}>
                   <td><button type="button" className="mono w7 c-forest" style={{ minHeight: 36 }} onClick={() => setOpen(r.id)}>{r.policy}</button></td><td className="w6">{r.name}</td><td>{r.place}</td>
                   <td className="num" style={{ textAlign: 'right' }}>{tk(Math.round(r.loan * 1.6))}</td><td className="num" style={{ textAlign: 'right' }}>{tk(Math.round(r.loan * 0.032))}</td>
                   <td><span className="badge b-green"><Icon name="check" />Active</span></td><td><span className={`badge ${r.claim[1]}`}>{r.claim[0]}</span></td>

@@ -7,13 +7,12 @@ import { Icon } from '@/components/ui/Icon';
 import { BOTTOM_NAV, isActive, type NavItem } from '@/lib/nav';
 import type { Workspace } from '@/lib/types';
 import { useDemo } from '@/store/demo';
-import { useBadge, useNavDisabled } from './useBadge';
+import { useBadge } from './useBadge';
 
 function Item({ item, ws }: { item: NavItem; ws: Workspace }) {
   const pathname = usePathname();
   const lang = useDemo((s) => s.lang);
   const count = useBadge(item.badge);
-  const disabled = useNavDisabled(item);
   const on = isActive(pathname, item, ws);
   const label = ws === 'farmer' && lang === 'bn' && item.labelBn ? item.labelBn : item.label;
   const bn = ws === 'farmer' && lang === 'bn';
@@ -36,9 +35,6 @@ function Item({ item, ws }: { item: NavItem; ws: Workspace }) {
       <span className={bn ? 'bn' : ''} lang={bn ? 'bn' : undefined}>{label}</span>
     </>
   );
-  if (disabled) {
-    return <span className="bnav-i opacity-45" aria-disabled="true" role="link" {...{ 'aria-label': `${label}, not available yet` }}>{inner}</span>;
-  }
   return <Link href={item.href} {...common} className={`bnav-i ${on ? 'on' : ''}`}>{inner}</Link>;
 }
 

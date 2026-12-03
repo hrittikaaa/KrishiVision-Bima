@@ -8,6 +8,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { tk } from '@/lib/format';
 import { loanHistory, loansFor } from '@/lib/mfi';
+import { rowClick } from '@/lib/rowClick';
 import { useIsDesktop } from '@/lib/useMedia';
 import { useDemo } from '@/store/demo';
 import { useUi } from '@/store/ui';
@@ -43,7 +44,7 @@ export function LoansTable() {
             <thead><tr><th>Farmer</th><th>Policy ID</th><th>MFI loan ref</th><th>Crop</th><th style={{ textAlign: 'right' }}>Loan</th><th style={{ textAlign: 'right' }}>Premium</th><th>Policy</th><th>Claim</th><th>Repayment</th></tr></thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className={r.id === 'rahim' ? 'hl' : ''}>
+                <tr key={r.id} className={`clickable ${r.id === 'rahim' ? 'hl' : ''}`} onClick={rowClick(() => setOpen(r.id))}>
                   <td><button type="button" className="row g8 w7 c-forest" onClick={() => setOpen(r.id)} style={{ minHeight: 36, textAlign: 'left' }}><span className="icbox icbox-s tint" style={{ fontSize: 11, fontWeight: 800, width: 30, height: 30 }}>{ini(r.name)}</span>{r.name}</button></td>
                   <td className="mono">{r.policy}</td><td className="mono">{r.ref}</td><td>Boro rice</td>
                   <td className="num" style={{ textAlign: 'right' }}>{tk(r.loan)}</td><td className="num" style={{ textAlign: 'right' }}>{tk(Math.round(r.loan * 0.032))}</td>

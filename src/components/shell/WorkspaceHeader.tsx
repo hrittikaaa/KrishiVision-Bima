@@ -7,7 +7,7 @@ import { Glass } from '@/components/ui/Glass';
 import { Icon } from '@/components/ui/Icon';
 import { LOGO } from '@/data/images';
 import { FARMER_T } from '@/data/copy';
-import { farmerNotes, insurerActivity, mfiNotes, officerNotes } from '@/lib/activity';
+import { disputeNotes, farmerNotes, insurerActivity, mfiNotes, officerNotes } from '@/lib/activity';
 import { PROFILE } from '@/lib/profile';
 import type { Workspace } from '@/lib/types';
 import { LangToggle } from './DemoControls';
@@ -32,7 +32,10 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
   const openChat = useChat((s) => s.openPanel);
   const [bell, setBell] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
-  const notes = ws === 'insurer' ? insurerActivity(stage).slice(0, 4) : ws === 'mfi' ? mfiNotes(stage) : ws === 'officer' ? officerNotes(stage, online, queued) : farmerNotes(stage, lang);
+  const threads = useChat((s) => s.threads);
+  const stageNotes = ws === 'insurer' ? insurerActivity(stage).slice(0, 4) : ws === 'mfi' ? mfiNotes(stage) : ws === 'officer' ? officerNotes(stage, online, queued) : farmerNotes(stage, lang);
+  // Open disputes raised by the other side come first, until someone resolves them.
+  const notes = chatWs ? [...disputeNotes(threads, chatWs), ...stageNotes].slice(0, 4) : stageNotes;
   const org = ws === 'farmer' ? FARMER_T[lang].appSub : p.org;
   const who = (
     <>

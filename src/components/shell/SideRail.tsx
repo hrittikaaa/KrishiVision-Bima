@@ -8,13 +8,12 @@ import { RAIL_NAV, isActive, type NavItem } from '@/lib/nav';
 import type { Workspace } from '@/lib/types';
 import { useDemo } from '@/store/demo';
 import { useUi } from '@/store/ui';
-import { useBadge, useNavDisabled } from './useBadge';
+import { useBadge } from './useBadge';
 
 function RailItem({ item, ws, collapsed }: { item: NavItem; ws: Workspace; collapsed: boolean }) {
   const pathname = usePathname();
   const lang = useDemo((s) => s.lang);
   const count = useBadge(item.badge);
-  const disabled = useNavDisabled(item);
   const on = isActive(pathname, item, ws);
   const bn = ws === 'farmer' && lang === 'bn' && !!item.labelBn;
   const label = bn ? item.labelBn! : item.label;
@@ -26,7 +25,6 @@ function RailItem({ item, ws, collapsed }: { item: NavItem; ws: Workspace; colla
       {!collapsed && count > 0 && <span className="rail-count !static flex-none" aria-hidden>{count}</span>}
     </>
   );
-  if (disabled) return <span className={`${cls} opacity-45`} aria-disabled="true" role="link" aria-label={`${label}, not available yet`}>{body}</span>;
   return (
     <Link href={item.href} className={cls} aria-current={on ? 'page' : undefined} aria-label={collapsed ? (count ? `${label}, ${count} waiting` : label) : undefined} title={collapsed ? label : undefined}>
       {body}
