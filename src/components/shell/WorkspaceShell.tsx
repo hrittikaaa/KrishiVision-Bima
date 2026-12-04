@@ -22,7 +22,7 @@ export function WorkspaceShell({ ws, children }: { ws: Workspace; children: Reac
   const immersive = ws === 'officer' && OFFICER_IMMERSIVE.includes(path);
   const mobileFirst = ws === 'officer' || ws === 'farmer';
   return (
-    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col">
+    <div className="flex min-h-dvh flex-col">
       {mobileFirst && <TopBar ws={ws as 'officer' | 'farmer'} />}
       <WorkspaceHeader ws={ws} desktopOnly={mobileFirst} />
       <div className="flex min-w-0 flex-1">
