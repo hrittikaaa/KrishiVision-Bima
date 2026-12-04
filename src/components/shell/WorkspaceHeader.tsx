@@ -10,6 +10,7 @@ import { LOGO } from '@/data/images';
 import { FARMER_T } from '@/data/copy';
 import { disputeNotes, farmerNotes, insurerActivity, mfiNotes, officerNotes } from '@/lib/activity';
 import { EASE_DRAWER, EASE_OUT } from '@/lib/motion';
+import { WS_META } from '@/lib/nav';
 import { PROFILE } from '@/lib/profile';
 import { useMotionOK } from '@/lib/useMotionOK';
 import type { Workspace } from '@/lib/types';
@@ -17,6 +18,8 @@ import { LangToggle } from './DemoControls';
 import { unreadFor, useChat } from '@/store/chat';
 import { useDemo } from '@/store/demo';
 import { useUi } from '@/store/ui';
+
+const BRAND = 'KrishiVision Bima';
 
 /** Top bar shared by all four workspaces: org, search (or language), notifications, user. Opaque, so scrolled content never shows through. */
 export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; desktopOnly?: boolean }) {
@@ -41,10 +44,11 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
   // Open disputes raised by the other side come first, until someone resolves them.
   const notes = chatWs ? [...disputeNotes(threads, chatWs), ...stageNotes].slice(0, 4) : stageNotes;
   const org = ws === 'farmer' ? FARMER_T[lang].appSub : p.org;
+  const wsLabel = WS_META[ws].label;
   const who = (
     <>
       <span className="wnav-av">{p.ini}</span>
-      <span className="hidden text-left leading-tight xl:block"><span className="block text-[13px] font-bold">{p.user}</span><span className="block text-[11.5px] text-[rgba(255,255,255,0.8)]">{p.role}</span></span>
+      <span className="hidden min-w-0 max-w-[10.5rem] text-left leading-tight md:max-w-[8.5rem] lg:max-w-[10.5rem] sm:block"><span className="block truncate text-[13px] font-bold">{p.user}</span><span className="block truncate text-[11.5px] text-[rgba(255,255,255,0.8)]">{p.role}</span></span>
     </>
   );
 
@@ -65,15 +69,18 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
     >
       <Glass variant="forest" as="header" className="lg-solid w-full" style={{ ['--lg-r' as string]: '18px' }}>
         <div className="flex h-[60px] items-center gap-2 px-3 md:gap-3 md:px-5 lg:px-6">
-          <Link href={p.home} className="flex min-h-11 min-w-0 items-center gap-2.5" aria-label={`${p.title} home`}>
+          <Link href={p.home} className="flex min-h-11 min-w-0 items-center gap-2.5" aria-label={`${BRAND}, ${wsLabel} home`}>
             <img src={LOGO} alt="" width={34} height={34} className="flex-none rounded-[9px] bg-white/90 p-0.5" />
             <span className="min-w-0 leading-tight">
-              <span className="block truncate text-[14px] font-extrabold">{p.title}</span>
-              <span className={`hidden truncate text-[12px] text-[rgba(255,255,255,0.8)] sm:block ${ws === 'farmer' && lang === 'bn' ? 'bn' : ''}`}>{org}</span>
+              <span className="block truncate text-[14px] font-extrabold">{BRAND}</span>
+              <span className="flex min-w-0 items-center gap-1.5 text-[12px] text-[rgba(255,255,255,0.8)]">
+                <span className={`flex-none font-bold text-white ${ws === 'farmer' && lang === 'bn' ? 'bn' : ''}`}>{wsLabel}</span>
+                <span className={`hidden min-w-0 truncate sm:block md:hidden lg:block ${ws === 'farmer' && lang === 'bn' ? 'bn' : ''}`}><span aria-hidden>· </span>{org}</span>
+              </span>
             </span>
           </Link>
           {p.ph && p.target ? (
-            <label className="wnav-search ml-2 hidden max-w-[460px] flex-1 md:flex">
+            <label className="wnav-search ml-2 lg:ml-10 hidden max-w-[460px] flex-1 md:flex">
               <Icon name="search" size="s" />
               <span className="sr-only">{p.ph}</span>
               <input
