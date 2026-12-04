@@ -19,8 +19,13 @@ export interface OfficerFarmer {
   id: string; ini: string; name: string; place: string; plot: string; status: string; badge: BadgeKind; photos: string;
   /** Only Rahim and new enrolments have a seeded record. */
   seeded: boolean;
+  /** Enrolled, but the plot boundary has not been walked yet. */
+  plotPending?: boolean;
 }
 export const OFFICER_FARMERS: OfficerFarmer[] = [
+  { id: 'nurul', ini: 'NI', name: 'Nurul Islam', place: 'Shibpur, Fenarbak', plot: 'Plot not registered', status: 'Plot boundary needed', badge: 'b-amber', photos: '0 of 4 photos', seeded: false, plotPending: true },
+  { id: 'salma', ini: 'SK', name: 'Salma Khatun', place: 'Balijuri, Tahirpur', plot: 'Plot not registered', status: 'Plot boundary needed', badge: 'b-amber', photos: '0 of 4 photos', seeded: false, plotPending: true },
+  { id: 'babul', ini: 'BM', name: 'Babul Mia', place: 'Uttar Beheli, Beheli', plot: 'Plot not registered', status: 'Plot boundary needed', badge: 'b-amber', photos: '0 of 4 photos', seeded: false, plotPending: true },
   { id: 'shafiq', ini: 'SM', name: 'Shafiq Mia', place: 'Uttar Beheli, Beheli', plot: 'PLT-…0402-A', status: 'Flowering photo due', badge: 'b-amber', photos: '2 of 4 photos', seeded: false },
   { id: 'rokeya', ini: 'RB', name: 'Rokeya Begum', place: 'Shibpur, Fenarbak', plot: 'PLT-…0398-A', status: 'On track', badge: 'b-green', photos: '3 of 4 photos', seeded: false },
   { id: 'kamal', ini: 'KH', name: 'Kamal Hossain', place: 'Balijuri, Tahirpur', plot: 'PLT-…0317-B', status: 'On track', badge: 'b-green', photos: '4 of 4 photos', seeded: false },

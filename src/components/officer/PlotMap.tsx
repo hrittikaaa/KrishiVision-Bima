@@ -31,6 +31,14 @@ export function PlotMap() {
   const act = () => {
     if (plotAction() === 'capture') { openCapture('transplanting', 'plot'); router.push('/officer/capture/'); }
   };
+  // Desktop checklist: the first step not yet done is the current one and carries the live hint.
+  const steps = [
+    { label: t('Walk the 4 corners'), done: plot.pts >= 4 },
+    { label: t('Fix the marker stick'), done: plot.stick },
+    { label: t('Save the boundary'), done: plot.saved },
+    { label: t('Baseline photo'), done: false },
+  ];
+  const current = steps.findIndex((s) => !s.done);
   const undo = () => {
     if (plot.saved) return pushToast('Saved boundaries are edited from the plot record', 'warn');
     if (plot.stick) patch({ plot: { ...plot, stick: false } });
@@ -38,7 +46,8 @@ export function PlotMap() {
   };
 
   return (
-    <div className="relative flex h-dvh min-h-[560px] flex-col overflow-hidden lg:flex-row lg:gap-4 lg:p-4">
+    // Phones are full-bleed (100dvh). On desktop the page sits under the 76px header and above main's 2rem bottom padding, so size it to what is left.
+    <div className="relative flex h-dvh min-h-[560px] flex-col overflow-hidden lg:h-[calc(100dvh-76px-2rem)] lg:min-h-[520px] lg:flex-row lg:gap-4 lg:p-4">
       <div className="rel flex-1 overflow-hidden bg-[#3E5A3A] lg:rounded-[24px]">
         <img src={img.src} alt={t(img.alt)} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
         <svg viewBox="0 0 900 1600" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-label={t('Plot boundary being drawn on the map')}>
@@ -77,7 +86,7 @@ export function PlotMap() {
           <button type="button" className="icon-btn" onClick={undo} aria-label={t('Undo last corner')}><Icon name="undo" /></button>
         </Glass>
 
-        <Glass variant="dark" className="absolute left-1/2 top-[84px] flex max-w-[260px] -translate-x-1/2 items-center gap-2 px-3.5 py-2" style={{ ['--lg-r' as string]: '999px' }} role="status">
+        <Glass variant="dark" className="absolute left-1/2 top-[84px] flex max-w-[260px] -translate-x-1/2 items-center gap-2 px-3.5 py-2 lg:hidden" style={{ ['--lg-r' as string]: '999px' }} role="status">
           <span style={{ color: '#9EEBB0' }}><Icon name={h.icon} size="s" /></span><span className="t-xs w6">{h.text}</span>
         </Glass>
       </div>
@@ -92,7 +101,23 @@ export function PlotMap() {
         </div>
         <span className="row g6 t-xs muted"><Icon name="pin" size="xs" />{t('Shibpur, Fenarbak union, Jamalganj, Sunamganj · 24.9806° N, 91.2213° E')}</span>
         <span className="t-xs faint lg:hidden">{t('Imagery: AI-generated illustration')}</span>
-        <button type="button" className="btn btn-lg btn-primary btn-block" onClick={act}><Icon name={h.actionIcon} />{h.actionLabel}</button>
+        <ol className="hidden flex-col gap-1 lg:flex" aria-label={t('Plot registration steps')}>
+          {steps.map((s, i) => {
+            const on = i === current;
+            return (
+              <li key={i} className={`flex items-start gap-3 rounded-[12px] px-2.5 py-2 ${on ? 'bg-[var(--sage)]' : ''}`} aria-current={on ? 'step' : undefined}>
+                <span className={`mt-px flex h-6 w-6 flex-none items-center justify-center rounded-full text-[12px] font-bold ${s.done ? 'bg-[var(--forest)] text-white' : on ? 'border-2 border-[var(--forest)] text-[var(--forest)]' : 'border border-[var(--line-2)] text-[var(--ink-3)]'}`} aria-hidden>
+                  {s.done ? <Icon name="check" size="xs" /> : f.d(i + 1)}
+                </span>
+                <span className="min-w-0 leading-snug">
+                  <span className={`block text-[14px] ${on ? 'font-bold' : s.done ? 'font-semibold' : 'text-[var(--ink-3)]'}`}>{s.label}</span>
+                  {on && <span className="block text-[12.5px] text-[var(--ink-2)]" role="status">{h.text}</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        <button type="button" className="btn btn-lg btn-primary btn-block lg:mt-auto" onClick={act}><Icon name={h.actionIcon} />{h.actionLabel}</button>
       </Glass>
     </div>
   );

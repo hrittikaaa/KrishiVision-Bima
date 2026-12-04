@@ -12,6 +12,8 @@ export const bn: Record<string, string> = {
   
 
   // farmers
+  'Walk the 4 corners': '৪টি কোণ ঘুরে চিহ্নিত করুন', 'Fix the marker stick': 'মার্কার কাঠি পুঁতুন', 'Save the boundary': 'সীমানা সংরক্ষণ করুন', 'Plot registration steps': 'জমি নিবন্ধনের ধাপ',
+  'Plot not registered': 'জমি নিবন্ধিত হয়নি', '{n} plots to register': '{n}টি জমি নিবন্ধন বাকি',
   'My farmers': 'আমার কৃষক', 'Search farmers, plots, villages': 'কৃষক, জমি বা গ্রাম খুঁজুন', 'Search farmers': 'কৃষক খুঁজুন', 'No farmers match “{q}”.': '“{q}” নামে কোনো কৃষক মেলেনি।', 'Jamalganj · 42 farmers': 'জামালগঞ্জ · ৪২ জন কৃষক',
   'Claim to file': 'দাবি জমা দিতে হবে', 'Claim saved offline': 'দাবি অফলাইনে সংরক্ষিত', 'With insurer': 'বীমা কোম্পানির কাছে', Paid: 'পরিশোধিত', 'Baseline photo due': 'ভিত্তি ছবি বাকি', 'Plot boundary needed': 'জমির সীমানা দরকার', 'Flowering photo due': 'ফুল আসার ছবি বাকি', 'On track': 'ঠিক আছে', 'Claim in progress': 'দাবি চলছে',
   '4 of 4 photos': '৪টির মধ্যে ৪টি ছবি', '0 of 4 photos': '৪টির মধ্যে ০টি ছবি', '2 of 4 photos': '৪টির মধ্যে ২টি ছবি', '3 of 4 photos': '৪টির মধ্যে ৩টি ছবি', 'Uttar Beheli, Beheli': 'উত্তর বেহেলী, বেহেলী', 'Shibpur, Fenarbak': 'শিবপুর, ফেনারবাক', 'Balijuri, Tahirpur': 'বালিজুরী, তাহিরপুর',

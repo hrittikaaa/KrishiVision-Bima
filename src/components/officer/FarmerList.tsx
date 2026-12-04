@@ -21,15 +21,20 @@ export function FarmerList() {
   const q = useUi((s) => s.farmerQ);
   const setQ = useUi((s) => s.setFarmerQ);
   const [rs, rb] = RAHIM_STATUS[stage];
-  const rows = [
-    { id: 'rahim', ini: 'RU', name: 'Rahim Uddin', place: 'Shibpur, Fenarbak', plot: 'PLT-…0417-A', status: rs, badge: rb, photos: '4 of 4 photos', href: '/officer/farmers/rahim/' },
-    ...(reg.done ? [{ id: 'jahanara', ini: 'JB', name: reg.name, place: `${reg.village}, ${reg.union}`, plot: 'PLT-…0431-A', status: plot.saved ? 'Baseline photo due' : 'Plot boundary needed', badge: 'b-amber' as BadgeKind, photos: '0 of 4 photos', href: '/officer/farmers/jahanara/' }] : []),
-    ...OFFICER_FARMERS.map((f) => ({ ...f, href: `/officer/farmers/${f.id}/` })),
-  ].filter((f) => !q.trim() || `${f.name} ${f.place} ${f.plot}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const all = [
+    { id: 'rahim', ini: 'RU', name: 'Rahim Uddin', place: 'Shibpur, Fenarbak', plot: 'PLT-…0417-A', status: rs, badge: rb, photos: '4 of 4 photos', href: '/officer/farmers/rahim/', plotPending: false },
+    ...(reg.done ? [{ id: 'jahanara', ini: 'JB', name: reg.name, place: `${reg.village}, ${reg.union}`, plot: 'PLT-…0431-A', status: plot.saved ? 'Baseline photo due' : 'Plot boundary needed', badge: 'b-amber' as BadgeKind, photos: '0 of 4 photos', href: '/officer/farmers/jahanara/', plotPending: !plot.saved }] : []),
+    // Farmers still waiting for their plot boundary open the plot map; the rest open their profile.
+    ...OFFICER_FARMERS.map((f) => ({ ...f, plotPending: !!f.plotPending, href: f.plotPending ? '/officer/plot/' : `/officer/farmers/${f.id}/` })),
+  ];
+  const pending = all.filter((f) => f.plotPending).length;
+  // Farmers who still need a plot come first (Array.sort is stable, so the rest keep their order).
+  const rows = [...all].sort((a, b) => Number(b.plotPending) - Number(a.plotPending))
+    .filter((f) => !q.trim() || `${f.name} ${f.place} ${f.plot}`.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
     <div className="page">
-      <PageHeader desktopOnly kicker={t('Jamalganj · 42 farmers')} title={t('My farmers')} />
+      <PageHeader desktopOnly kicker={pending > 0 ? `${t('Jamalganj · 42 farmers')} · ${t('{n} plots to register', { n: fm.d(pending) })}` : t('Jamalganj · 42 farmers')} title={t('My farmers')} />
       <div className="col g12 lg:mt-4">
         <label className="row g8 card-s" style={{ padding: '0 12px', background: '#fff' }}>
           <Icon name="search" className="faint" />
@@ -42,7 +47,7 @@ export function FarmerList() {
                 <span className="icbox" style={{ background: 'var(--sage)', color: 'var(--forest)', fontWeight: 800 }}>{f.ini}</span>
                 <span className="col grow g2">
                   <span className="t-md w7">{t(f.name)}</span>
-                  <span className="t-xs muted">{tp(f.place)} · <span className="mono">{f.plot}</span></span>
+                  <span className="t-xs muted">{tp(f.place)} · {f.plot === 'Plot not registered' ? t(f.plot) : <span className="mono">{f.plot}</span>}</span>
                   <span className="row g6" style={{ marginTop: 4 }}><span className={`badge ${f.badge}`}>{t(f.status)}</span><span className="t-xs faint">{fm.d(t(f.photos))}</span></span>
                 </span>
                 <Icon name="chev-r" className="faint" />

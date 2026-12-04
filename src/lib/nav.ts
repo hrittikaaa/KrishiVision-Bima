@@ -55,13 +55,8 @@ export const RAIL_NAV: Record<Workspace, NavItem[]> = {
     { href: '/officer/', label: 'Home', icon: 'home' },
     { href: '/officer/farmers/', label: 'My farmers', icon: 'users' },
     { href: '/officer/register/', label: 'Register farmer', icon: 'user-plus' },
-    { href: '/officer/plot/', label: 'Plot map', icon: 'map' },
-    { href: '/officer/capture/', label: 'Camera', icon: 'camera' },
-    { href: '/officer/timeline/', label: 'Timeline', icon: 'timeline' },
     { href: '/officer/claim/', label: 'Damage claim', icon: 'file-plus' },
     { href: '/officer/sync/', label: 'Sync', icon: 'cloud-up', badge: 'queue' },
-    { href: '/officer/alerts/', label: 'Alerts', icon: 'bell' },
-    { href: '/officer/profile/', label: 'Profile', icon: 'user' },
   ],
   farmer: [
     { href: '/farmer/', label: 'Home', labelBn: 'হোম', icon: 'home' },
