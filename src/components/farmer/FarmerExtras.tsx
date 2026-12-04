@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { AiImage } from '@/components/ui/AiImage';
+import { Marked } from '@/components/ui/Marked';
 import { Reveal } from '@/components/ui/Reveal';
 import { Sheet } from '@/components/ui/Sheet';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { LangToggle } from '@/components/shell/DemoControls';
 import { FARMER_T, STAGE_BN } from '@/data/copy';
+import { FAQ, OFFICER } from '@/data/faq';
 import { TL_DATES, TL_LABELS } from '@/data/farmers';
 import { IMG, STAGE_IMGS } from '@/data/images';
 import { bd } from '@/lib/format';
@@ -70,22 +72,43 @@ export function Photos() {
 }
 
 export function Help() {
-  const { bn, lp } = useBn();
+  const { lang, bn, lp } = useBn();
   const pushToast = useDemo((s) => s.pushToast);
-  const faq: [string, string][] = bn
-    ? [['ক্ষতি হলে কী করব?', 'ক্ষতির ৭২ ঘণ্টার মধ্যে আপনার মাঠকর্মীকে জানান। তিনি আপনার জমির ছবি তুলবেন।'], ['টাকা কখন পাব?', 'সাধারণত ২–৩ দিনে বীমা কোম্পানি সিদ্ধান্ত দেয়। অনুমোদন হলে আগে আপনার ঋণ শোধ হবে, বাকি টাকা বিকাশে যাবে।'], ['দাবি অনুমোদিত না হলে?', 'এসএমএসে কারণ জানানো হবে। মাঠকর্মীর সাথে কথা বলুন; ঋণ পুনঃতফসিলের সুযোগ থাকতে পারে।']]
-    : [['What do I do if my crop is damaged?', 'Tell your field officer within 72 hours. They will photograph your field.'], ['When will I get the money?', 'The insurer usually decides in 2–3 days. If approved, your crop loan is repaid first and the rest goes to your bKash.'], ['What if my claim is not approved?', 'You will get an SMS with the reason. Talk to your field officer; the loan may be rescheduled.']];
+  const t = FARMER_T[lang];
+  const faq = FAQ[lang];
+  const who = OFFICER.name[lang];
+  const tel = OFFICER.tel[lang];
   return (
     <div className={wrap(bn)}>
       <PageHeader desktopOnly title={bn ? 'সাহায্য' : 'Help'} kicker="KrishiVision Bima" />
-      <div className="col g12 lg:mt-4">
+      <div className="col g14 lg:mt-4 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-6">
         <h1 className="h1 lg:hidden" style={{ fontSize: 26 }} {...lp}>{bn ? 'সাহায্য' : 'Help'}</h1>
-        <button type="button" className="btn btn-lg btn-primary" onClick={() => pushToast(bn ? 'ডেমো: কল করা হয়নি — নাসরিন আক্তার, ০১৭১১-০০০২০৯' : 'Demo: no call placed — Nasrin Akter, 01711-000209', 'ok')} {...lp}><Icon name="phone" />{bn ? 'মাঠকর্মীকে ফোন করুন' : 'Call your field officer'}</button>
-        <ul className="col g10">
-          {faq.map(([q, a], i) => (
-            <Reveal as="li" key={q} index={i} className="card p16 col g6"><details className="col g6"><summary className="t-md w7" style={{ cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center' }} {...lp}>{q}</summary><p className="t-sm muted" {...lp}>{a}</p></details></Reveal>
+        <Reveal className="hero-forest r-xl rel ovh lg:sticky lg:top-6">
+          <div className="col g14" style={{ padding: 20, color: '#fff' }}>
+            <div className="row g12">
+              <span className="icbox icbox-l" style={{ background: 'rgba(255,255,255,0.16)', width: 56, height: 56, borderRadius: 18 }}><Icon name="user" size="xl" /></span>
+              <div className="col"><span className="h2" {...lp}>{who}</span><span className="t-sm" style={{ opacity: 0.9 }} {...lp}>{bn ? 'মাঠকর্মীকে ফোন করুন' : 'Call your field officer'}</span></div>
+            </div>
+            <button type="button" className="btn btn-lg btn-white" onClick={() => pushToast(bn ? `ডেমো: কল করা হয়নি — ${who}, ${tel}` : `Demo: no call placed — ${who}, ${tel}`, 'ok')} {...lp}>
+              <Icon name="phone" /><span className="num">{tel}</span>
+            </button>
+          </div>
+        </Reveal>
+        <Reveal index={1} className="card faq-card">
+          {faq.map((f, i) => (
+            <details key={f.q} name="faq" open={i === 0}>
+              <summary>
+                <span className={`icbox ${f.tint}`}><Icon name={f.icon} /></span>
+                <span className="t-md w7 grow" {...lp}>{f.q}</span>
+                <Icon name="chev-d" className="faq-chev" />
+              </summary>
+              <div className="faq-body">
+                <p {...lp}><Marked text={f.a} hl={f.hl} /></p>
+                <button type="button" className="btn btn-sm btn-outline" onClick={() => pushToast(bn ? 'পড়ে শোনানো হচ্ছে (ডেমো)' : 'Reading aloud (simulated)', 'ok')} {...lp}><Icon name="volume" size="s" />{bn ? 'শুনুন' : 'Listen'}</button>
+              </div>
+            </details>
           ))}
-        </ul>
+        </Reveal>
       </div>
     </div>
   );

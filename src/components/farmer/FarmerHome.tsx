@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
+import { Marked } from '@/components/ui/Marked';
 import { Reveal } from '@/components/ui/Reveal';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { FARMER_T } from '@/data/copy';
-import { claimCardFor } from '@/lib/farmer';
+import { claimCardFor, coverFor, moneyFor, nextStepFor } from '@/lib/farmer';
 import { money } from '@/lib/format';
 import { useDemo } from '@/store/demo';
 
@@ -18,11 +20,16 @@ export function FarmerHome() {
   const bn = lang === 'bn';
   const bnp = bn ? { lang: 'bn' } : {};
   const card = claimCardFor(stage, lang);
+  const next = nextStepFor(stage, lang);
+  const cover = coverFor(lang);
+  const cash = moneyFor(stage, lang);
+  const loanSettled = stage === 'paid';
+  const [tipOpen, setTipOpen] = useState(false);
   return (
     <div className={`page ${bn ? "bn" : ""}`}>
       <PageHeader desktopOnly kicker={t.appSub} title={t.name} sub={t.hello} />
       <div className="col g14 lg:mt-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-        <div className="col g14">
+        <div className="col g14 lg:sticky lg:top-6">
           <Reveal className="col g2 lg:hidden">
             <span className={`t-sm muted ${bn ? 'bn' : ''}`} lang={bn ? 'bn' : undefined}>{t.hello}</span>
             <span className={`h1 ${bn ? 'bn' : ''}`} lang={bn ? 'bn' : undefined} style={{ fontSize: 28 }}>{t.name}</span>
@@ -60,13 +67,51 @@ export function FarmerHome() {
               </Link>
             </Reveal>
           )}
-          <Reveal index={3} className="grid2 g10">
+          <Reveal index={3}>
+            <div className="next-card" data-tone={next.tone}>
+              <div className="row start g12">
+                <span className="icbox next-ic"><Icon name={next.icon} /></span>
+                <div className="col g4 grow"><h2 className="h3" style={{ fontSize: 16 }} {...bnp}>{next.title}</h2><p className="t-md" style={{ lineHeight: 1.6, color: 'var(--ink-2)' }} {...bnp}>{next.hl ? <Marked text={next.text} hl={next.hl} /> : next.text}</p></div>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal index={4} className="grid2 g10">
             <button type="button" className="card col g8 hov" style={{ padding: 16, textAlign: 'left' }} onClick={() => pushToast(bn ? 'ডেমো: কল করা হয়নি — নাসরিন আক্তার, ০১৭১১-০০০২০৯' : 'Demo: no call placed — Nasrin Akter, 01711-000209', 'ok')}>
               <span className="icbox tint-leaf c-leaf"><Icon name="phone" /></span><span className="t-md w7" {...bnp}>{t.callOfficer}</span><span className="t-xs muted" {...bnp}>{t.officerName}</span>
             </button>
             <Link href="/farmer/messages/" className="card col g8 hov" style={{ padding: 16, textAlign: 'left' }}>
               <span className="icbox tint-sky c-sky"><Icon name="volume" /></span><span className="t-md w7" {...bnp}>{t.listen}</span><span className="t-xs muted" {...bnp}>{t.listenSub}</span>
             </Link>
+          </Reveal>
+        </div>
+
+        <div className="grid gap-3.5 md:grid-cols-2 lg:col-span-2 lg:gap-6">
+          <Reveal index={5} className="card col g14" >
+            <div className="col g14 grow" style={{ padding: 18 }}>
+              <div className="col g2"><h2 className="h3" style={{ fontSize: 16 }} {...bnp}>{bn ? 'আপনার বীমার মেয়াদ' : 'Your cover'}</h2><span className="h2 num" style={{ fontSize: 22 }} {...bnp}>{cover.headline}</span><span className="t-sm muted" {...bnp}>{cover.ends}</span></div>
+              <div className="col g6">
+                <div className="cover-track">
+                  <i style={{ width: `${cover.pct}%` }} />
+                  <button type="button" className="cover-dot" style={{ left: `${cover.pct}%` }} data-open={tipOpen} data-edge={cover.pct < 15 ? 'start' : cover.pct > 85 ? 'end' : undefined}
+                    aria-label={`${cover.tip.date}. ${cover.tip.used}`} onClick={() => setTipOpen((o) => !o)} onBlur={() => setTipOpen(false)}>
+                    <span className="cover-tip" aria-hidden {...bnp}><strong>{cover.tip.date}</strong><span>{cover.tip.used}</span></span>
+                  </button>
+                </div>
+                <div className="cover-months" aria-hidden>{cover.months.map((m) => <span key={m.label} style={{ flexGrow: m.days }} {...bnp}>{m.label}</span>)}</div>
+              </div>
+              <span className="row g8 t-sm w7 c-forest" style={{ marginTop: 'auto' }} {...bnp}><Icon name={loanSettled ? 'check-circle' : 'calendar'} size="s" />{loanSettled ? (bn ? 'বীমার টাকায় ঋণ শোধ হয়েছে' : 'Loan settled from the payout') : cover.due}</span>
+            </div>
+          </Reveal>
+          <Reveal index={6} className="card">
+            <div className="col g12" style={{ padding: 18 }}>
+              <div className="row start g12">
+                <span className="icbox tint-leaf c-leaf"><Icon name={cash.settled ? 'repay' : 'check-circle'} /></span>
+                <div className="col g2 grow"><h2 className="h3" style={{ fontSize: 16 }} {...bnp}>{cash.headline}</h2><span className="t-sm muted" {...bnp}>{cash.sub}</span></div>
+              </div>
+              <dl className="money-rows">
+                {cash.rows.map((r) => <div key={r.k}><dt {...bnp}>{r.k}</dt><dd className="num" {...bnp}>{r.v}</dd></div>)}
+              </dl>
+            </div>
           </Reveal>
         </div>
       </div>
