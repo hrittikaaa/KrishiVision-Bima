@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDemo } from './demo';
 import { seed } from '@/lib/seed';
+import { tr } from '@/i18n/core';
 
 const get = () => useDemo.getState();
 
@@ -33,6 +34,31 @@ describe('seed', () => {
     expect(s.cf.photos).toBe(2);
   });
   it('defaults to Bangla', () => expect(seed({}).lang).toBe('bn'));
+});
+
+describe('language per workspace', () => {
+  it('the farmer starts in Bangla and every other scope in English', () => {
+    expect(seed({}).lang).toBe('bn');
+    expect(seed({}).langs).toEqual({ farmer: 'bn', officer: 'en', insurer: 'en', mfi: 'en', site: 'en' });
+  });
+  it('a ?lang= deep link sets every scope', () => {
+    expect(Object.values(seed({ lang: 'bn' }).langs).every((l) => l === 'bn')).toBe(true);
+    expect(Object.values(seed({ lang: 'en' }).langs).every((l) => l === 'en')).toBe(true);
+  });
+  it('setLangFor changes one scope and leaves the rest', () => {
+    get().setLangFor('insurer', 'bn');
+    expect(get().langs.insurer).toBe('bn');
+    expect(get().langs.mfi).toBe('en');
+    expect(get().lang).toBe('bn');
+    get().setLangFor('farmer', 'en');
+    expect(get().lang).toBe('en');
+    expect(get().langs.insurer).toBe('bn');
+  });
+  it('reset keeps the chosen language', () => {
+    get().setLangFor('mfi', 'bn');
+    get().reset();
+    expect(get().langs.mfi).toBe('bn');
+  });
 });
 
 describe('submitClaim', () => {
@@ -227,7 +253,8 @@ describe('enrol', () => {
     get().enrol();
     expect(get().reg.done).toBe(true);
     expect(get().plot).toMatchObject({ pts: 0, stick: false, saved: false });
-    expect(get().toast?.m).toBe('Jahanara Begum enrolled · policy bundled with the crop loan');
+    // the message is an i18n key with a {name} placeholder; the Toast fills it in the active language
+    expect(tr('en', get().toast!.m, get().toast?.p)).toBe('Jahanara Begum enrolled · policy bundled with the crop loan');
     expect(get().queue).toEqual([]);
   });
   it('queues the enrolment on the phone when offline', () => {

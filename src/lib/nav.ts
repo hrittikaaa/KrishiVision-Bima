@@ -1,4 +1,5 @@
 import type { IconName } from '@/components/ui/Icon';
+import { EN, type I18n } from '@/i18n/core';
 import type { Stage, Workspace } from './types';
 
 export interface NavItem {
@@ -102,14 +103,14 @@ export function workspaceOf(pathname: string): Workspace | null {
 }
 
 /** Mobile top-bar [subtitle, title] for the officer app, by route (prototype `bar`). */
-export function officerBar(pathname: string, stage: Stage, regStep: number): [string, string] {
+export function officerBar(pathname: string, stage: Stage, regStep: number, { t, f }: I18n = EN): [string, string] {
   const p = norm(pathname);
-  if (p === '/officer/farmers/') return ['Jamalganj · 42 farmers', 'My farmers'];
-  if (p.startsWith('/officer/register/')) return [`Step ${Math.min(3, regStep)} of 3`, 'Register farmer'];
-  if (p === '/officer/timeline/') return ['Crop photo record', 'Growth timeline'];
-  if (p === '/officer/claim/') return ['Boro 2027', stage === 'none' ? 'File damage claim' : 'Claim status'];
-  if (p === '/officer/sync/') return ['Offline support', 'Sync queue'];
-  return ['KrishiVision Bima · Field', 'Field Officer'];
+  if (p === '/officer/farmers/') return [t('Jamalganj · 42 farmers'), t('My farmers')];
+  if (p.startsWith('/officer/register/')) return [t('Step {n} of 3', { n: f.d(Math.min(3, regStep)) }), t('Register farmer')];
+  if (p === '/officer/timeline/') return [t('Crop photo record'), t('Growth timeline')];
+  if (p === '/officer/claim/') return [t('Boro 2027'), stage === 'none' ? t('File damage claim') : t('Claim status')];
+  if (p === '/officer/sync/') return [t('Offline support'), t('Sync queue')];
+  return [t('KrishiVision Bima · Field'), t('Field Officer')];
 }
 
 /** Routes where the officer app is full-bleed (no top bar / bottom nav on phones). */

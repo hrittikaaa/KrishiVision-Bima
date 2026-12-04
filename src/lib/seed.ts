@@ -1,10 +1,14 @@
 import type { IconName } from '@/components/ui/Icon';
 import { REG_DEFAULT, type CaptureStage, type RegForm } from '@/data/farmers';
-import { STAGES, WORKSPACES, type Lang, type Stage, type Workspace } from './types';
+import { STAGES, WORKSPACES, type Lang, type LangScope, type Stage, type Workspace } from './types';
+
+/** Each workspace starts in the language its users read: farmers in Bangla, everyone else in English. */
+export const DEFAULT_LANGS: Record<LangScope, Lang> = { farmer: 'bn', officer: 'en', insurer: 'en', mfi: 'en', site: 'en' };
 
 export interface QueueItem { icon: IconName; t: string; sub: string; size: string }
 export type ToastKind = 'ok' | 'warn' | 'ai';
-export interface ToastData { m: string; k: ToastKind; id: number }
+/** `m` is an English message that doubles as its translation key; `p` fills its `{placeholders}`. */
+export interface ToastData { m: string; k: ToastKind; id: number; p?: Record<string, string | number> }
 export type CaptureState = 'live' | 'analyzing' | 'fail' | 'pass';
 export type Decision = 'approve' | 'human' | 'reject';
 
@@ -13,7 +17,10 @@ export interface DemoData {
   /** Verification progress 0..5; 5 once verification is complete. */
   vstep: number;
   online: boolean;
+  /** Farmer workspace language (bn by default). */
   lang: Lang;
+  /** Language of the other scopes; the farmer's own lives in `lang`. */
+  langs: Record<LangScope, Lang>;
   toast: ToastData | null;
   reg: RegForm;
   plot: { pts: number; stick: boolean; saved: boolean; mode: 'sat' | 'map'; walking: boolean };
@@ -65,6 +72,7 @@ export function seed(p: Partial<SeedParams> = {}): DemoData {
     vstep: stage === 'none' || stage === 'queued' || stage === 'verifying' ? Number(p.vstep) || 0 : 5,
     online: !offline,
     lang: p.lang ?? 'bn',
+    langs: p.lang ? { farmer: p.lang, officer: p.lang, insurer: p.lang, mfi: p.lang, site: p.lang } : { ...DEFAULT_LANGS },
     toast: null,
     reg: { ...REG_DEFAULT, step: Number(p.regStep) || 1, done: p.regDone === true },
     plot: { pts: Number(p.pts) || 0, stick: p.stick === true, saved: false, mode: 'sat', walking: false },

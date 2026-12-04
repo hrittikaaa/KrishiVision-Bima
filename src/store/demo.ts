@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import type { CaptureStage } from '@/data/farmers';
 import { useChat } from './chat';
 import { seed, type Decision, type DemoData, type SeedParams, type ToastKind } from '@/lib/seed';
-import type { Lang } from '@/lib/types';
+import type { Lang, LangScope } from '@/lib/types';
+import type { Params } from '@/i18n';
 
 /** Single registry for every pending timer so reset/hydrate can cancel stale runs. */
 let timers: ReturnType<typeof setTimeout>[] = [];
@@ -19,7 +20,9 @@ export interface DemoActions {
   patch: (p: Partial<DemoData>) => void;
   hydrate: (p: Partial<SeedParams>) => void;
   setLang: (l: Lang) => void;
-  pushToast: (m: string, k?: ToastKind) => void;
+  /** Sets the language of one workspace (or the landing pages). */
+  setLangFor: (scope: LangScope, l: Lang) => void;
+  pushToast: (m: string, k?: ToastKind, p?: Params) => void;
   submitClaim: () => void;
   doSync: () => void;
   toggleOnline: () => void;
@@ -38,9 +41,9 @@ export interface DemoActions {
 }
 
 export const useDemo = create<DemoData & DemoActions>()((set, get) => {
-  const toast = (m: string, k: ToastKind = 'ok') => {
+  const toast = (m: string, k: ToastKind = 'ok', p?: Params) => {
     const id = ++toastSeq;
-    set({ toast: { m, k, id } });
+    set({ toast: { m, k, id, p } });
     later(3600, () => set((s) => (s.toast && s.toast.id === id ? { toast: null } : s)));
   };
 
@@ -73,6 +76,7 @@ export const useDemo = create<DemoData & DemoActions>()((set, get) => {
     },
 
     setLang: (lang) => set({ lang }),
+    setLangFor: (scope, l) => set((s) => (scope === 'farmer' ? { lang: l } : { langs: { ...s.langs, [scope]: l } })),
     pushToast: toast,
 
     submitClaim: () => {
@@ -98,7 +102,8 @@ export const useDemo = create<DemoData & DemoActions>()((set, get) => {
         const wasQueued = get().stage === 'queued';
         const n = get().queue.length;
         set({ syncing: false, queue: [], lastSync: '09:51' });
-        toast(n ? `${n} items synced to the server` : 'Everything is already synced', 'ok');
+        if (n) toast('{n} items synced to the server', 'ok', { n });
+        else toast('Everything is already synced', 'ok');
         if (wasQueued) later(400, runVerify);
       });
     },
@@ -121,7 +126,7 @@ export const useDemo = create<DemoData & DemoActions>()((set, get) => {
       const patch: Partial<DemoData> = { reg: { ...s.reg, done: true }, plot: { pts: 0, stick: false, saved: false, mode: 'sat', walking: false } };
       if (!s.online) patch.queue = [...s.queue, { icon: 'user-plus', t: 'Farmer enrolment', sub: `${s.reg.name} · KVB-POL-B27-00431`, size: '3 KB' }];
       set(patch);
-      toast(`${s.reg.name} enrolled · policy bundled with the crop loan`, 'ok');
+      toast('{name} enrolled · policy bundled with the crop loan', 'ok', { name: s.reg.name });
     },
 
     shoot: () => {
@@ -140,7 +145,8 @@ export const useDemo = create<DemoData & DemoActions>()((set, get) => {
       if (s.cap.stage === 'damage') patch.cf = { ...s.cf, photos: Math.min(2, s.cf.photos + 1) };
       if (!s.online) patch.queue = [...s.queue, { icon: 'image', t: `${label} photo`, sub: 'Rahim Uddin · PLT-SUN-JML-0417-A · just now', size: '2.4 MB' }];
       set(patch);
-      toast(s.online ? `${label} photo saved and uploaded` : 'Photo saved on phone — uploads when online', s.online ? 'ok' : 'warn');
+      if (s.online) toast('{label} photo saved and uploaded', 'ok', { label });
+      else toast('Photo saved on phone — uploads when online', 'warn');
     },
 
     walk: () => {
@@ -202,7 +208,7 @@ export const useDemo = create<DemoData & DemoActions>()((set, get) => {
     reset: () => {
       clearTimers();
       useChat.getState().reset();
-      set(seed({}));
+      set({ ...seed({}), lang: get().lang, langs: get().langs });
       toast("Demo reset — Rahim's claim has not been filed yet", 'ok');
     },
   };

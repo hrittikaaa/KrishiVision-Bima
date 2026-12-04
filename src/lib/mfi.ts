@@ -3,7 +3,7 @@ import { UNI, UPA } from '@/data/geo';
 import type { RegForm } from '@/data/farmers';
 import { LOANS, SETTLE_ROWS, TRX_ID, LOAN_REF, OUTSTANDING_NOTE, APPROVED, LOAN, BKASH, type LoanRow, type SettleRow } from '@/data/loans';
 import { loanNum } from './officer';
-import { tk } from './format';
+import { EN, type I18n } from '@/i18n/core';
 import type { BadgeKind, Stage } from './types';
 
 const synced = (s: Stage) => s !== 'none' && s !== 'queued';
@@ -22,14 +22,14 @@ export const unionRadius = (claims: number): number => Math.round(7 + Math.sqrt(
 export type Selection = { kind: 'union' | 'upazila'; name: string } | null;
 export interface SelectionInfo { kind: 'Union' | 'Upazila'; name: string; parent: string; risk: string; riskCls: BadgeKind; isRahim: boolean; stats: { k: string; v: string }[] }
 
-export function selectionInfo(sel: Selection, stage: Stage): SelectionInfo | null {
+export function selectionInfo(sel: Selection, stage: Stage, { t, f }: I18n = EN): SelectionInfo | null {
   if (!sel) return null;
   const s = synced(stage) ? 1 : 0;
   const paid = stage === 'paid';
   const stats = (farmers: number, loan: number, claims: number, pay: number) => [
-    { k: 'Insured farmers', v: farmers.toLocaleString('en-IN') }, { k: 'Total crop loans', v: `Tk ${loan.toFixed(1)} L` },
-    { k: 'Total insured amount', v: `Tk ${(loan * 1.6).toFixed(1)} L` }, { k: 'Submitted claims', v: String(claims) },
-    { k: 'Approved payouts', v: `Tk ${pay.toFixed(2)} L` }, { k: 'Outstanding exposure', v: `Tk ${(loan - pay * 0.85).toFixed(1)} L` },
+    { k: t('Insured farmers'), v: f.d(farmers.toLocaleString('en-IN')) }, { k: t('Total crop loans'), v: t('Tk {n} L', { n: f.d(loan.toFixed(1)) }) },
+    { k: t('Total insured amount'), v: t('Tk {n} L', { n: f.d((loan * 1.6).toFixed(1)) }) }, { k: t('Submitted claims'), v: f.d(claims) },
+    { k: t('Approved payouts'), v: t('Tk {n} L', { n: f.d(pay.toFixed(2)) }) }, { k: t('Outstanding exposure'), v: t('Tk {n} L', { n: f.d((loan - pay * 0.85).toFixed(1)) }) },
   ];
   if (sel.kind === 'union') {
     const u = UNI.find((x) => x.name === sel.name);
@@ -38,8 +38,8 @@ export function selectionInfo(sel: Selection, stage: Stage): SelectionInfo | nul
     const claims = u.claims + (rahim ? s : 0);
     const pay = Math.round(claims * 0.7) * 0.27 + (rahim && paid ? 0.3 : 0);
     return {
-      kind: 'Union', name: u.name, parent: `${u.upazila} upazila · Sunamganj`, isRahim: rahim,
-      risk: u.risk === 'high' ? 'High flood risk' : u.risk === 'medium' ? 'Medium risk' : 'Low risk', riskCls: u.risk === 'high' ? 'b-red' : u.risk === 'medium' ? 'b-amber' : 'b-gray',
+      kind: 'Union', name: t(u.name), parent: t('{u} upazila · Sunamganj', { u: t(u.upazila) }), isRahim: rahim,
+      risk: u.risk === 'high' ? t('High flood risk') : u.risk === 'medium' ? t('Medium risk') : t('Low risk'), riskCls: u.risk === 'high' ? 'b-red' : u.risk === 'medium' ? 'b-amber' : 'b-gray',
       stats: stats(u.farmers, u.loan, claims, pay),
     };
   }
@@ -49,8 +49,8 @@ export function selectionInfo(sel: Selection, stage: Stage): SelectionInfo | nul
   const claims = u.claims + (rahim ? s : 0);
   const pay = Math.round(u.claims * 0.7) * 0.27 + (rahim && paid ? 0.3 : 0);
   return {
-    kind: 'Upazila', name: u.name, parent: 'Sunamganj district', isRahim: rahim,
-    risk: u.exp >= 20 ? 'High flood risk' : u.exp >= 8 ? 'Medium risk' : 'Low risk', riskCls: u.exp >= 20 ? 'b-red' : u.exp >= 8 ? 'b-amber' : 'b-gray',
+    kind: 'Upazila', name: t(u.name), parent: t('Sunamganj district'), isRahim: rahim,
+    risk: u.exp >= 20 ? t('High flood risk') : u.exp >= 8 ? t('Medium risk') : t('Low risk'), riskCls: u.exp >= 20 ? 'b-red' : u.exp >= 8 ? 'b-amber' : 'b-gray',
     stats: stats(u.farmers, u.exp, claims, pay),
   };
 }
@@ -74,17 +74,17 @@ export function loansFor(stage: Stage, reg: RegForm): LoanRow[] {
   return rows;
 }
 
-export function loanHistory(row: LoanRow, stage: Stage): { t: string; when: string; dot: string }[] {
+export function loanHistory(row: LoanRow, stage: Stage, { t, f }: I18n = EN): { t: string; when: string; dot: string }[] {
   const h: { t: string; when: string; dot: string }[] = [];
   if (row.id === 'rahim') {
-    if (synced(stage)) h.push({ t: 'CLM-B27-0093 submitted · flash flood', when: '12 Apr 2027, 09:48', dot: 'var(--sky)' });
-    if (['review', 'human', 'approved', 'paid', 'rejected'].includes(stage)) h.push({ t: 'AI verified · confidence 0.91', when: '12 Apr 2027, 09:55', dot: 'var(--sky)' });
-    if (stage === 'human') h.push({ t: 'Escalated to human assessor', when: '13 Apr 2027', dot: 'var(--amber)' });
-    if (approvedish(stage)) h.push({ t: 'Approved by insurer · Tk 30,000', when: '14 Apr 2027, 11:06', dot: 'var(--leaf)' });
-    if (stage === 'paid') h.push({ t: 'Loan settled Tk 26,250 · Tk 3,750 to bKash', when: '14 Apr 2027, 11:24', dot: 'var(--leaf)' });
-    if (stage === 'rejected') h.push({ t: 'Claim rejected by insurer', when: '14 Apr 2027, 11:06', dot: 'var(--coral)' });
+    if (synced(stage)) h.push({ t: t('{id} submitted · flash flood', { id: 'CLM-B27-0093' }), when: t('12 Apr 2027, 09:48'), dot: 'var(--sky)' });
+    if (['review', 'human', 'approved', 'paid', 'rejected'].includes(stage)) h.push({ t: t('AI verified · confidence {c}', { c: f.d('0.91') }), when: t('12 Apr 2027, 09:55'), dot: 'var(--sky)' });
+    if (stage === 'human') h.push({ t: t('Escalated to human assessor'), when: t('13 Apr 2027'), dot: 'var(--amber)' });
+    if (approvedish(stage)) h.push({ t: t('Approved by insurer · {amt}', { amt: f.money(30000) }), when: t('14 Apr 2027, 11:06'), dot: 'var(--leaf)' });
+    if (stage === 'paid') h.push({ t: t('Loan settled {a} · {b} to bKash', { a: f.money(26250), b: f.money(3750) }), when: t('14 Apr 2027, 11:24'), dot: 'var(--leaf)' });
+    if (stage === 'rejected') h.push({ t: t('Claim rejected by insurer'), when: t('14 Apr 2027, 11:06'), dot: 'var(--coral)' });
   }
-  return h.length ? h.reverse() : [{ t: row.claim[0] === 'None' ? 'No claims this season' : `Claim status: ${row.claim[0]}`, when: 'Boro 2027', dot: '#CFCFC5' }];
+  return h.length ? h.reverse() : [{ t: row.claim[0] === 'None' ? t('No claims this season') : t('Claim status: {s}', { s: t(row.claim[0]) }), when: t('Boro 2027'), dot: '#CFCFC5' }];
 }
 
 // ---------- payouts ----------
@@ -100,36 +100,37 @@ export interface PayoutView {
 }
 const pct = (part: number, whole: number) => Math.round((part / whole) * 1000) / 10;
 
-export function payoutView(stage: Stage): PayoutView {
+export function payoutView(stage: Stage, { t, f }: I18n = EN): PayoutView {
   const W: Record<Stage, [string, BadgeKind, IconName, string, BadgeKind, string, BadgeKind, string, BadgeKind, string]> = {
     none: ['No claim filed', 'b-gray', 'info', 'Not filed', 'b-gray', 'Not due', 'b-gray', 'No payout', 'b-gray', "When a claim is approved, the payout settles the outstanding loan first. The remainder is sent to the farmer's bKash."],
     queued: ['No claim received', 'b-gray', 'info', 'Not received', 'b-gray', 'Not due', 'b-gray', 'No payout', 'b-gray', "The claim is still on the field officer's phone and has not reached the insurer."],
     verifying: ['Awaiting insurer decision', 'b-sky', 'hourglass', 'AI verifying', 'b-sky', 'Waiting', 'b-gray', 'Waiting', 'b-gray', 'Amounts shown are what an approval at the severe band would produce.'],
     review: ['Awaiting insurer decision', 'b-sky', 'hourglass', 'Awaiting decision', 'b-sky', 'Waiting', 'b-gray', 'Waiting', 'b-gray', 'Amounts shown are what an approval at the severe band would produce.'],
     human: ['With human assessor', 'b-amber', 'user', 'Human review', 'b-amber', 'Waiting', 'b-gray', 'Waiting', 'b-gray', 'The insurer escalated the claim. Nothing is settled until a reviewer decides.'],
-    approved: ['Approved · settlement pending', 'b-amber', 'hourglass', 'Approved 14 Apr, 11:06', 'b-green', 'Ready to settle', 'b-amber', 'Released after settlement', 'b-gray', 'Insurer approved Tk 30,000. Settle the loan to release the remainder to the farmer.'],
-    paid: ['Completed', 'b-green', 'check-circle', 'Approved 14 Apr, 11:06', 'b-green', 'Settled 14 Apr, 11:24', 'b-green', `Sent · TrxID ${TRX_ID}`, 'b-green', `Loan ${LOAN_REF} is closed. Rahim was notified by Bangla SMS and voice call.`],
+    approved: ['Approved · settlement pending', 'b-amber', 'hourglass', 'Approved 14 Apr, 11:06', 'b-green', 'Ready to settle', 'b-amber', 'Released after settlement', 'b-gray', 'Insurer approved {amt}. Settle the loan to release the remainder to the farmer.'],
+    paid: ['Completed', 'b-green', 'check-circle', 'Approved 14 Apr, 11:06', 'b-green', 'Settled 14 Apr, 11:24', 'b-green', 'Sent · TrxID {id}', 'b-green', 'Loan {ref} is closed. Rahim was notified by Bangla SMS and voice call.'],
     rejected: ['Claim rejected', 'b-red', 'x-circle', 'Rejected 14 Apr', 'b-red', 'Loan still due 30 May', 'b-amber', 'No payout', 'b-gray', "No payout. Consider rescheduling the loan under the MFI's disaster policy."],
   };
   const [st, stBadge, stIcon, s1, s1Badge, s2, s2Badge, s3, s3Badge, note] = W[stage];
   const wf = waterfall(APPROVED, LOAN);
+  const P = { id: TRX_ID, ref: LOAN_REF, amt: f.money(30000) };
   return {
-    st, stBadge, stIcon, s1, s1Badge, s2, s2Badge, s3, s3Badge, note, approved: tk(APPROVED), loan: tk(wf.loan), bkash: tk(wf.bkash), canSettle: stage === 'approved', paid: stage === 'paid',
-    subs: ['Severe band (70–80% loss) × 75% of Tk 40,000 sum insured', OUTSTANDING_NOTE, 'bKash wallet 017••••4721 (verified at enrolment)'], loanPct: pct(wf.loan, APPROVED),
+    st: t(st), stBadge, stIcon, s1: t(s1), s1Badge, s2: t(s2), s2Badge, s3: t(s3, P), s3Badge, note: t(note, P), approved: f.money(APPROVED), loan: f.money(wf.loan), bkash: f.money(wf.bkash), canSettle: stage === 'approved', paid: stage === 'paid',
+    subs: [t('Severe band (70–80% loss) × 75% of {amt} sum insured', { amt: f.money(40000) }), t('Outstanding balance incl. service charge (illustrative): {a} principal + {b}', { a: f.money(25000), b: f.money(1250) }), t('bKash wallet 017••••4721 (verified at enrolment)')], loanPct: pct(wf.loan, APPROVED),
   };
 }
 
 /** Detail view for a seeded settlement row. Uses only the row's own amounts and status. */
-export function settlementView(r: SettleRow): PayoutView {
+export function settlementView(r: SettleRow, { t, f }: I18n = EN): PayoutView {
   const done = r.status === 'Completed';
   return {
-    st: r.status, stBadge: done ? 'b-green' : 'b-amber', stIcon: done ? 'check-circle' : 'hourglass',
-    s1: 'Approved', s1Badge: 'b-green',
-    s2: done ? 'Loan settled' : 'Settling', s2Badge: done ? 'b-green' : 'b-amber',
-    s3: done ? 'Sent to bKash' : 'Released after settlement', s3Badge: done ? 'b-green' : 'b-gray',
-    note: done ? "The loan was settled first and the remainder was sent to the farmer's bKash." : 'Settlement is in progress. The remainder is released once the loan is cleared.',
-    approved: tk(r.approved), loan: tk(r.loan), bkash: tk(r.bkash), canSettle: false, paid: done,
-    subs: ['Approved by the insurer', 'Applied to the outstanding loan', "Remainder to the farmer's bKash"], loanPct: pct(r.loan, r.approved),
+    st: t(r.status), stBadge: done ? 'b-green' : 'b-amber', stIcon: done ? 'check-circle' : 'hourglass',
+    s1: t('Approved'), s1Badge: 'b-green',
+    s2: done ? t('Loan settled') : t('Settling'), s2Badge: done ? 'b-green' : 'b-amber',
+    s3: done ? t('Sent to bKash') : t('Released after settlement'), s3Badge: done ? 'b-green' : 'b-gray',
+    note: done ? t("The loan was settled first and the remainder was sent to the farmer's bKash.") : t('Settlement is in progress. The remainder is released once the loan is cleared.'),
+    approved: f.money(r.approved), loan: f.money(r.loan), bkash: f.money(r.bkash), canSettle: false, paid: done,
+    subs: [t('Approved by the insurer'), t('Applied to the outstanding loan'), t("Remainder to the farmer's bKash")], loanPct: pct(r.loan, r.approved),
   };
 }
 
@@ -152,17 +153,17 @@ export function settleRowsFor(stage: Stage): (SettleRow & { rahim?: boolean })[]
 // ---------- overview KPIs ----------
 export interface MfiKpi { label: string; v: number | string; sub: string; subCls: string; icon: IconName; tint: string; series: number[]; color: string; highlight?: boolean; href?: string; hrefLabel?: string }
 
-export function mfiKpis(stage: Stage, regDone: boolean): MfiKpi[] {
+export function mfiKpis(stage: Stage, regDone: boolean, { t, f }: I18n = EN): MfiKpi[] {
   const s = synced(stage) ? 1 : 0;
   const ap = approvedish(stage) ? 1 : 0;
   const reg = regDone ? 1 : 0;
   const paid = stage === 'paid';
   return [
-    { label: 'Total insured farmers', href: '/mfi/loans/', hrefLabel: 'Open insured loans', v: 2180 + reg, sub: regDone ? '+1 enrolled today' : 'Sunamganj 1,240', subCls: regDone ? 'c-leaf' : 'faint', icon: 'users', tint: 'tint c-forest', series: [1960, 2010, 2075, 2120, 2160, 2180 + reg], color: '#1F4D3A' },
-    { label: 'Active crop loans', href: '/mfi/loans/', hrefLabel: 'Open insured loans', v: 'Tk 3.12 crore', sub: '2,180 loans', subCls: 'faint', icon: 'bank', tint: 'tint-sky c-sky', series: [2.6, 2.75, 2.88, 2.97, 3.06, 3.12], color: '#2E8FB8' },
-    { label: 'Total insured portfolio', href: '/mfi/map/', hrefLabel: 'Open portfolio map', v: 'Tk 4.99 crore', sub: 'Sum insured', subCls: 'faint', icon: 'shield', tint: 'tint-leaf c-leaf', series: [4.1, 4.4, 4.6, 4.75, 4.9, 4.99], color: '#3E9B57' },
-    { label: 'Claims submitted', href: '/mfi/loans/', hrefLabel: 'Open insured loans', v: 130 + s, sub: s ? '+1 · Rahim Uddin' : 'Boro 2027', subCls: s ? 'c-amber' : 'faint', icon: 'file-plus', tint: 'tint-amber c-amber', series: [2, 4, 7, 12, 61, 130 + s], color: '#D69A22' },
-    { label: 'Claims approved', href: '/mfi/payouts/', hrefLabel: 'Open payouts & recovery', v: 97 + ap, sub: ap ? '+1 today' : '75% approval rate', subCls: ap ? 'c-leaf' : 'faint', icon: 'check-circle', tint: 'tint-leaf c-leaf', series: [1, 3, 5, 9, 44, 97 + ap], color: '#3E9B57' },
-    { label: 'Loans recovered via insurance', href: '/mfi/payouts/', hrefLabel: 'Open payouts & recovery', v: paid ? 'Tk 24.9 lakh' : 'Tk 24.6 lakh', sub: paid ? '+Tk 26,250 today' : 'Applied to loans', subCls: paid ? 'c-leaf' : 'faint', icon: 'repay', tint: 'tint c-forest', series: [0.4, 0.9, 1.5, 3.8, 7.2, paid ? 24.86 : 24.6], color: '#1F4D3A', highlight: paid },
+    { label: t('Total insured farmers'), href: '/mfi/loans/', hrefLabel: t('Open insured loans'), v: 2180 + reg, sub: regDone ? t('+{n} enrolled today', { n: f.d(1) }) : t('Sunamganj {n}', { n: f.n(1240) }), subCls: regDone ? 'c-leaf' : 'faint', icon: 'users', tint: 'tint c-forest', series: [1960, 2010, 2075, 2120, 2160, 2180 + reg], color: '#1F4D3A' },
+    { label: t('Active crop loans'), href: '/mfi/loans/', hrefLabel: t('Open insured loans'), v: 'Tk 3.12 crore', sub: t('{n} loans', { n: f.n(2180) }), subCls: 'faint', icon: 'bank', tint: 'tint-sky c-sky', series: [2.6, 2.75, 2.88, 2.97, 3.06, 3.12], color: '#2E8FB8' },
+    { label: t('Total insured portfolio'), href: '/mfi/map/', hrefLabel: t('Open portfolio map'), v: 'Tk 4.99 crore', sub: t('Sum insured'), subCls: 'faint', icon: 'shield', tint: 'tint-leaf c-leaf', series: [4.1, 4.4, 4.6, 4.75, 4.9, 4.99], color: '#3E9B57' },
+    { label: t('Claims submitted'), href: '/mfi/loans/', hrefLabel: t('Open insured loans'), v: 130 + s, sub: s ? t('+{n} · Rahim Uddin', { n: f.d(1) }) : t('Boro 2027'), subCls: s ? 'c-amber' : 'faint', icon: 'file-plus', tint: 'tint-amber c-amber', series: [2, 4, 7, 12, 61, 130 + s], color: '#D69A22' },
+    { label: t('Claims approved'), href: '/mfi/payouts/', hrefLabel: t('Open payouts & recovery'), v: 97 + ap, sub: ap ? t('+{n} today', { n: f.d(1) }) : t('{p} approval rate', { p: f.d('75%') }), subCls: ap ? 'c-leaf' : 'faint', icon: 'check-circle', tint: 'tint-leaf c-leaf', series: [1, 3, 5, 9, 44, 97 + ap], color: '#3E9B57' },
+    { label: t('Loans recovered via insurance'), href: '/mfi/payouts/', hrefLabel: t('Open payouts & recovery'), v: paid ? 'Tk 24.9 lakh' : 'Tk 24.6 lakh', sub: paid ? t('+{amt} today', { amt: f.money(26250) }) : t('Applied to loans'), subCls: paid ? 'c-leaf' : 'faint', icon: 'repay', tint: 'tint c-forest', series: [0.4, 0.9, 1.5, 3.8, 7.2, paid ? 24.86 : 24.6], color: '#1F4D3A', highlight: paid },
   ];
 }
