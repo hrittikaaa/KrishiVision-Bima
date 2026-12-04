@@ -13,8 +13,3 @@ export function useBadge(kind: NavItem['badge']): number {
   if (kind === 'payouts') return stage === 'approved' ? 1 : 0;
   return 0;
 }
-
-export function useNavDisabled(item: NavItem): boolean {
-  const stage = useDemo((s) => s.stage);
-  return !!item.needsSync && (stage === 'none' || stage === 'queued');
-}

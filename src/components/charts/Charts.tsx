@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useI18n } from '@/i18n';
 import type { AreaModel, DonutModel, SparkModel, TrendModel, VBarModel } from './builders';
 import { Legend } from './DCard';
 
@@ -58,6 +59,7 @@ export function Sparkline({ m, label, className = 'h-10 w-full', dot = true }: {
 }
 
 export function VBars({ m }: { m: VBarModel }) {
+  const { f: { d } } = useI18n();
   const pt = usePoint();
   const tip = pt.active === null ? null : m.bars[pt.active];
   return (
@@ -67,24 +69,24 @@ export function VBars({ m }: { m: VBarModel }) {
           {m.grid.map((g) => (
             <g key={g.y}>
               <line x1={44} x2={292} y1={g.y} y2={g.y} stroke="var(--line)" strokeDasharray="3 4" />
-              <text x={38} y={g.ty} textAnchor="end" {...AXIS}>{g.label}</text>
+              <text x={38} y={g.ty} textAnchor="end" {...AXIS}>{d(g.label)}</text>
             </g>
           ))}
           {m.bars.map((b, i) => (
             <rect
               key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={5} fill={b.color} className="growy-svg"
-              {...pt.bind(i, `${b.tip.title}, ${b.tip.series}: ${b.tip.v}`)}
+              {...pt.bind(i, `${b.tip.title}, ${b.tip.series}: ${d(b.tip.v)}`)}
               style={{ animationDelay: `${i * 60}ms`, cursor: 'pointer', opacity: pt.active === null || pt.active === i ? 1 : 0.55, transition: 'opacity .15s' }}
               stroke={pt.pin === i ? 'var(--ink)' : 'none'} strokeWidth={1.5}
             />
           ))}
-          {m.vals.map((v, i) => <text key={i} x={v.x} y={v.y} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--ink)" className="svg-fade num" pointerEvents="none">{v.v}</text>)}
+          {m.vals.map((v, i) => <text key={i} x={v.x} y={v.y} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--ink)" className="svg-fade num" pointerEvents="none">{d(v.v)}</text>)}
           {m.xl.map((x) => <text key={x.x} x={x.x} y={193} textAnchor="middle" {...AXIS}>{x.label}</text>)}
         </svg>
         {tip && (
           <Tip px={(Number(tip.x) + Number(tip.w) / 2) / 300} py={Number(tip.y) / 200}>
             <b className="block">{tip.tip.title}</b>
-            <TipRow color={tip.color} name={tip.tip.series} v={tip.tip.v} />
+            <TipRow color={tip.color} name={tip.tip.series} v={d(tip.tip.v)} />
           </Tip>
         )}
       </div>
@@ -94,6 +96,7 @@ export function VBars({ m }: { m: VBarModel }) {
 }
 
 export function Donut({ m }: { m: DonutModel }) {
+  const { f: { d } } = useI18n();
   return (
     <div className="flex flex-wrap items-center gap-5">
       <svg viewBox="0 0 180 180" className="h-[170px] w-[170px] flex-none" role="img" aria-label={m.aria}>
@@ -103,7 +106,7 @@ export function Donut({ m }: { m: DonutModel }) {
             {m.segs.map((s, i) => <circle key={i} cx={90} cy={90} r={74} fill="none" stroke={s.color} strokeWidth={18} strokeDasharray={s.dash} strokeDashoffset={s.off} />)}
           </g>
         </g>
-        <text x={90} y={90} textAnchor="middle" fontSize={26} fontWeight={800} fill="var(--ink)" className="num">{m.total}</text>
+        <text x={90} y={90} textAnchor="middle" fontSize={26} fontWeight={800} fill="var(--ink)" className="num">{d(m.total)}</text>
         <text x={90} y={110} textAnchor="middle" fontSize={11.5} fill="var(--ink-3)">{m.unit}</text>
       </svg>
       <ul className="flex min-w-[170px] flex-1 flex-col gap-2">
@@ -111,8 +114,8 @@ export function Donut({ m }: { m: DonutModel }) {
           <li key={l.label} className="flex items-center gap-2 text-[13px]">
             <span className="legend-sw" style={{ background: l.color }} aria-hidden />
             <span className="flex-1 font-semibold">{l.label}</span>
-            <span className="num text-[var(--ink-2)]">{l.v}</span>
-            <span className="num w-9 text-right text-[var(--ink-3)]">{l.pct}</span>
+            <span className="num text-[var(--ink-2)]">{d(l.v)}</span>
+            <span className="num w-9 text-right text-[var(--ink-3)]">{d(l.pct)}</span>
           </li>
         ))}
       </ul>
@@ -121,6 +124,7 @@ export function Donut({ m }: { m: DonutModel }) {
 }
 
 export function AreaChart({ m }: { m: AreaModel }) {
+  const { f: { d } } = useI18n();
   const pt = usePoint();
   const tip = pt.active === null ? null : m.pts[pt.active];
   return (
@@ -136,7 +140,7 @@ export function AreaChart({ m }: { m: AreaModel }) {
         {m.grid.map((g) => (
           <g key={g.y}>
             <line x1={80} x2={600} y1={g.y} y2={g.y} stroke="var(--line)" strokeDasharray="3 4" />
-            <text x={72} y={g.ty} textAnchor="end" {...AXIS}>{g.label}</text>
+            <text x={72} y={g.ty} textAnchor="end" {...AXIS}>{d(g.label)}</text>
           </g>
         ))}
         {m.bars.map((b, i) => <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={4} fill="#DCE7DE" className="growy-svg" style={{ animationDelay: `${i * 60}ms` }} />)}
@@ -150,23 +154,23 @@ export function AreaChart({ m }: { m: AreaModel }) {
           {m.pts.map((p, i) => (
             <g key={i}>
               <circle cx={p.x} cy={p.y} r={pt.active === i ? 6.5 : 4} fill={pt.pin === i ? m.color : '#fff'} stroke={m.color} strokeWidth={2.5} style={{ transition: 'r .15s' }} pointerEvents="none" />
-              <circle cx={p.x} cy={p.y} r={14} fill="transparent" {...pt.bind(i, `${p.label}: ${m.names[0]} ${p.v}${p.v2 ? `, ${m.names[1]} ${p.v2}` : ''}`)} />
+              <circle cx={p.x} cy={p.y} r={14} fill="transparent" {...pt.bind(i, `${p.label}: ${m.names[0]} ${d(p.v)}${p.v2 ? `, ${m.names[1]} ${d(p.v2)}` : ''}`)} />
             </g>
           ))}
           {m.callout && (
             <g pointerEvents="none">
               <rect x={m.cbx} y={m.cby} width={96} height={28} rx={9} fill="var(--ink)" />
-              <text x={m.ctx} y={m.cty} textAnchor="middle" fontSize={12.5} fontWeight={700} fill="#fff" className="num">{m.callout}</text>
+              <text x={m.ctx} y={m.cty} textAnchor="middle" fontSize={12.5} fontWeight={700} fill="#fff" className="num">{d(m.callout)}</text>
             </g>
           )}
         </g>
-        {m.xl.map((x) => <text key={x.x} x={x.x} y={222} textAnchor="middle" {...AXIS}>{x.label}</text>)}
+        {m.xl.map((x) => <text key={x.x} x={x.x} y={222} textAnchor="middle" {...AXIS}>{d(x.label)}</text>)}
       </svg>
       {tip && (
         <Tip px={Number(tip.x) / 620} py={(Number(tip.y) + m.top) / (232 + m.top)}>
           <b className="block">{tip.label}</b>
-          <TipRow color={m.color} name={m.names[0]} v={tip.v} />
-          {tip.v2 && <TipRow color={m.color2} name={m.names[1]} v={tip.v2} />}
+          <TipRow color={m.color} name={m.names[0]} v={d(tip.v)} />
+          {tip.v2 && <TipRow color={m.color2} name={m.names[1]} v={d(tip.v2)} />}
         </Tip>
       )}
       </div>
@@ -181,17 +185,18 @@ export function AreaChart({ m }: { m: AreaModel }) {
 
 export interface RingItem { v: string; unit: string; label: string; sub: string; frac: number; color: string; track: string; dash: string }
 export function Rings({ rings, legend }: { rings: RingItem[]; legend?: { label: string; color: string }[] }) {
+  const { f: { d } } = useI18n();
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-3">
         {rings.map((r) => (
           <figure key={r.label} className="m-0 flex flex-col items-center gap-2 text-center">
-            <svg viewBox="0 0 140 140" className="h-[124px] w-[124px]" role="img" aria-label={`${r.label}: ${r.v} ${r.unit}`}>
+            <svg viewBox="0 0 140 140" className="h-[124px] w-[124px]" role="img" aria-label={`${r.label}: ${d(r.v)} ${r.unit}`}>
               <g className="pop" transform="rotate(-90 70 70)">
                 <circle cx={70} cy={70} r={56} fill="none" stroke={r.track} strokeWidth={12} />
                 <circle cx={70} cy={70} r={56} fill="none" stroke={r.color} strokeWidth={12} strokeLinecap="round" strokeDasharray={r.dash} />
               </g>
-              <text x={70} y={70} textAnchor="middle" fontSize={24} fontWeight={800} fill="var(--ink)" className="num">{r.v}</text>
+              <text x={70} y={70} textAnchor="middle" fontSize={24} fontWeight={800} fill="var(--ink)" className="num">{d(r.v)}</text>
               <text x={70} y={88} textAnchor="middle" fontSize={11} fill="var(--ink-3)">{r.unit}</text>
             </svg>
             <figcaption className="text-[12.5px] leading-tight"><b className="block">{r.label}</b><span className="text-[var(--ink-3)]">{r.sub}</span></figcaption>
@@ -205,13 +210,14 @@ export function Rings({ rings, legend }: { rings: RingItem[]; legend?: { label: 
 
 export interface HBarRow { label: string; v: string; pct: number; color: string }
 export function HBars({ rows, colA, colB }: { rows: HBarRow[]; colA: string; colB: string }) {
+  const { f: { d } } = useI18n();
   return (
     <div>
       <div className="mb-2 flex justify-between"><span className="label">{colA}</span><span className="label">{colB}</span></div>
       <ul className="flex flex-col gap-3">
         {rows.map((r) => (
           <li key={r.label}>
-            <div className="mb-1 flex justify-between text-[13px]"><span className="font-semibold">{r.label}</span><span className="num font-bold">{r.v}</span></div>
+            <div className="mb-1 flex justify-between text-[13px]"><span className="font-semibold">{r.label}</span><span className="num font-bold">{d(r.v)}</span></div>
             <div className="bar" role="presentation"><i style={{ width: `${r.pct}%`, background: r.color }} /></div>
           </li>
         ))}
@@ -222,6 +228,7 @@ export function HBars({ rows, colA, colB }: { rows: HBarRow[]; colA: string; col
 
 /** Line chart with labelled axes for the KPI detail dialog. Points hover, focus and pin like the area chart. */
 export function TrendChart({ m, aria, yCaption, xCaption }: { m: TrendModel; aria: string; yCaption: string; xCaption: string }) {
+  const { t, f: { d } } = useI18n();
   const pt = usePoint();
   const tip = pt.active === null ? null : m.pts[pt.active];
   return (
@@ -231,7 +238,7 @@ export function TrendChart({ m, aria, yCaption, xCaption }: { m: TrendModel; ari
         {m.grid.map((g) => (
           <g key={g.y}>
             <line x1={m.x0} x2={m.x1} y1={g.y} y2={g.y} stroke="var(--line)" strokeDasharray="3 4" />
-            <text x={m.x0 - 10} y={g.ty} textAnchor="end" {...AXIS}>{g.label}</text>
+            <text x={m.x0 - 10} y={g.ty} textAnchor="end" {...AXIS}>{d(g.label)}</text>
           </g>
         ))}
         <line x1={m.x0} x2={m.x1} y1={m.y1} y2={m.y1} stroke="var(--line-2)" />
@@ -241,7 +248,7 @@ export function TrendChart({ m, aria, yCaption, xCaption }: { m: TrendModel; ari
         {m.pts.map((p, i) => (
           <g key={i}>
             <circle cx={p.x} cy={p.y} r={pt.active === i ? 6.5 : 4.5} fill={pt.pin === i ? m.color : '#fff'} stroke={m.color} strokeWidth={2.5} pointerEvents="none" />
-            <circle cx={p.x} cy={p.y} r={16} fill="transparent" {...pt.bind(i, `${p.label}: ${p.v}`)} />
+            <circle cx={p.x} cy={p.y} r={16} fill="transparent" {...pt.bind(i, `${p.label}: ${d(p.v)}`)} />
             <text x={p.x} y={m.y1 + 20} textAnchor="middle" {...AXIS}>{p.label}</text>
           </g>
         ))}
@@ -250,8 +257,8 @@ export function TrendChart({ m, aria, yCaption, xCaption }: { m: TrendModel; ari
       {tip && (
         <Tip px={Number(tip.x) / m.W} py={Number(tip.y) / m.H}>
           <b className="block">{tip.label}</b>
-          <TipRow color={m.color} name="Value" v={tip.v} />
-          {tip.d && <TipRow name="vs previous week" v={tip.d} />}
+          <TipRow color={m.color} name={t('Value')} v={d(tip.v)} />
+          {tip.d && <TipRow name={t('vs previous week')} v={d(tip.d)} />}
         </Tip>
       )}
     </div>

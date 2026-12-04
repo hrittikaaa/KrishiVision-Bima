@@ -1,4 +1,5 @@
 import type { IconName } from '@/components/ui/Icon';
+import { EN, type I18n } from '@/i18n/core';
 import type { Stage, Workspace } from './types';
 
 export interface NavItem {
@@ -9,10 +10,10 @@ export interface NavItem {
   icon: IconName;
   fab?: boolean;
   badge?: 'queue' | 'awaiting' | 'payouts';
-  /** Disabled until the claim has reached the insurer. */
-  needsSync?: boolean;
   /** Path prefix that marks this item active (defaults to href). */
   match?: string;
+  /** Further path prefixes that also mark it active (e.g. a claim review belongs to the queue). */
+  also?: string[];
 }
 
 export const WS_META: Record<Workspace, { label: string; icon: IconName; device: 'Mobile' | 'Desktop'; home: string }> = {
@@ -38,8 +39,7 @@ export const BOTTOM_NAV: Record<Workspace, NavItem[]> = {
   ],
   insurer: [
     { href: '/insurer/', label: 'Overview', icon: 'grid' },
-    { href: '/insurer/queue/', label: 'Queue', icon: 'list', badge: 'awaiting' },
-    { href: '/insurer/claims/CLM-B27-0093/', label: 'Review', icon: 'file-text', needsSync: true, match: '/insurer/claims/' },
+    { href: '/insurer/queue/', label: 'Queue', icon: 'list', badge: 'awaiting', also: ['/insurer/claims/'] },
   ],
   mfi: [
     { href: '/mfi/', label: 'Overview', icon: 'grid' },
@@ -73,8 +73,7 @@ export const RAIL_NAV: Record<Workspace, NavItem[]> = {
   ],
   insurer: [
     { href: '/insurer/', label: 'Overview', icon: 'grid' },
-    { href: '/insurer/queue/', label: 'Claims queue', icon: 'list', badge: 'awaiting' },
-    { href: '/insurer/claims/CLM-B27-0093/', label: 'Claim review · 0093', icon: 'file-text', needsSync: true, match: '/insurer/claims/' },
+    { href: '/insurer/queue/', label: 'Claims queue', icon: 'list', badge: 'awaiting', also: ['/insurer/claims/'] },
     { href: '/insurer/policies/', label: 'Policies', icon: 'shield' },
     { href: '/insurer/assessments/', label: 'Assessments', icon: 'user' },
     { href: '/insurer/reports/', label: 'Reports', icon: 'bar' },
@@ -95,7 +94,7 @@ const norm = (p: string) => (p.endsWith('/') ? p : `${p}/`);
 export function isActive(pathname: string, item: NavItem, ws: Workspace): boolean {
   const path = norm(pathname);
   if (item.href === WS_META[ws].home) return path === item.href;
-  return path.startsWith(item.match ?? item.href);
+  return [item.match ?? item.href, ...(item.also ?? [])].some((p) => path.startsWith(p));
 }
 
 export function workspaceOf(pathname: string): Workspace | null {
@@ -104,14 +103,14 @@ export function workspaceOf(pathname: string): Workspace | null {
 }
 
 /** Mobile top-bar [subtitle, title] for the officer app, by route (prototype `bar`). */
-export function officerBar(pathname: string, stage: Stage, regStep: number): [string, string] {
+export function officerBar(pathname: string, stage: Stage, regStep: number, { t, f }: I18n = EN): [string, string] {
   const p = norm(pathname);
-  if (p === '/officer/farmers/') return ['Jamalganj · 42 farmers', 'My farmers'];
-  if (p.startsWith('/officer/register/')) return [`Step ${Math.min(3, regStep)} of 3`, 'Register farmer'];
-  if (p === '/officer/timeline/') return ['Crop photo record', 'Growth timeline'];
-  if (p === '/officer/claim/') return ['Boro 2027', stage === 'none' ? 'File damage claim' : 'Claim status'];
-  if (p === '/officer/sync/') return ['Offline support', 'Sync queue'];
-  return ['KrishiVision Bima · Field', 'Field Officer'];
+  if (p === '/officer/farmers/') return [t('Jamalganj · 42 farmers'), t('My farmers')];
+  if (p.startsWith('/officer/register/')) return [t('Step {n} of 3', { n: f.d(Math.min(3, regStep)) }), t('Register farmer')];
+  if (p === '/officer/timeline/') return [t('Crop photo record'), t('Growth timeline')];
+  if (p === '/officer/claim/') return [t('Boro 2027'), stage === 'none' ? t('File damage claim') : t('Claim status')];
+  if (p === '/officer/sync/') return [t('Offline support'), t('Sync queue')];
+  return [t('KrishiVision Bima · Field'), t('Field Officer')];
 }
 
 /** Routes where the officer app is full-bleed (no top bar / bottom nav on phones). */

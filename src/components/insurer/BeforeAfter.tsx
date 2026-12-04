@@ -4,6 +4,7 @@ import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { AI_LABEL, IMG, type Img } from '@/data/images';
+import { useI18n } from '@/i18n';
 import { useMotionOK } from '@/lib/useMotionOK';
 
 /**
@@ -12,6 +13,7 @@ import { useMotionOK } from '@/lib/useMotionOK';
  */
 export function BeforeAfter({ value, onChange, base, baseLabel }: { value: number; onChange: (v: number) => void; base: Img; baseLabel: string }) {
   const ok = useMotionOK();
+  const { t, f } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const mv = useMotionValue(value);
   const spring = useSpring(mv, { stiffness: 260, damping: 26, mass: 0.6 });
@@ -33,24 +35,24 @@ export function BeforeAfter({ value, onChange, base, baseLabel }: { value: numbe
 
   return (
     <div
-      ref={box} role="slider" tabIndex={0} aria-label="Before and after comparison position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={`${value}% baseline`}
+      ref={box} role="slider" tabIndex={0} aria-label={t('Before and after comparison position')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={t('{p}% baseline', { p: f.d(value) })}
       onKeyDown={key}
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); fromEvent(e); }}
       onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) fromEvent(e); }}
       className="rel ovh select-none rounded-[16px] bg-[#222] outline-offset-2 focus-visible:outline-[3px] focus-visible:outline-[rgba(46,143,184,.7)]"
       style={{ aspectRatio: '4 / 3', touchAction: 'pan-y', cursor: 'ew-resize' }}
     >
-      <img src={IMG.flood.src} alt="Damage photo, 12 Apr 2027: flooded field with lodged rice" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+      <img src={IMG.flood.src} alt={t('Damage photo, 12 Apr 2027: flooded field with lodged rice')} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
       <motion.div className="absolute inset-0" style={{ clipPath: clip }}>
-        <img src={base.src} alt={`Baseline photo: ${baseLabel}`} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <img src={base.src} alt={t('Baseline photo: {label}', { label: baseLabel })} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
       </motion.div>
       <motion.div className="absolute bottom-0 top-0 w-[3px] bg-white shadow-[0_0_12px_rgba(0,0,0,0.4)]" style={{ left, translateX: '-1.5px' }}>
         <span className="lg absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full" style={{ ['--lg-r' as string]: '999px' }}><Icon name="chev-l" size="s" /><Icon name="chev-r" size="s" /></span>
       </motion.div>
-      <span className="glass-dark t-xs w7 abs" style={{ left: 12, top: 12, padding: '6px 10px', borderRadius: 10 }}>BASELINE · {baseLabel}</span>
-      <span className="t-xs w7 abs" style={{ right: 12, top: 12, padding: '6px 10px', borderRadius: 10, background: 'rgba(177,58,38,0.94)', color: '#fff' }}>DAMAGE · 12 Apr 2027</span>
-      <span className="glass-dark t-xs w6 abs" style={{ right: 12, bottom: 12, padding: '6px 10px', borderRadius: 10 }}>Marker stick KVB 0417 detected in both</span>
-      <span className="ai-tag">{AI_LABEL}</span>
+      <span className="glass-dark t-xs w7 abs" style={{ left: 12, top: 12, padding: '6px 10px', borderRadius: 10 }}>{t('BASELINE')} · {baseLabel}</span>
+      <span className="t-xs w7 abs" style={{ right: 12, top: 12, padding: '6px 10px', borderRadius: 10, background: 'rgba(177,58,38,0.94)', color: '#fff' }}>{t('DAMAGE · 12 Apr 2027')}</span>
+      <span className="glass-dark t-xs w6 abs" style={{ right: 12, bottom: 12, padding: '6px 10px', borderRadius: 10 }}>{t('Marker stick KVB 0417 detected in both')}</span>
+      <span className="ai-tag">{t(AI_LABEL)}</span>
     </div>
   );
 }

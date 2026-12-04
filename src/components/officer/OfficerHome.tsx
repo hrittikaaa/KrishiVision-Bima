@@ -8,66 +8,68 @@ import { Reveal } from '@/components/ui/Reveal';
 import { CountUp } from '@/components/ui/CountUp';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { REMINDERS } from '@/data/farmers';
+import { useI18n } from '@/i18n';
 import type { BadgeKind } from '@/lib/types';
 import { useDemo } from '@/store/demo';
 
 export function OfficerHome() {
   const router = useRouter();
   const { stage, reg, plot, queue, openCapture } = useDemo();
+  const { t, f } = useI18n();
   const none = stage === 'none';
   const done = reg.done;
 
   const quick: { label: string; sub: string; icon: IconName; tint: string; href?: string; onClick?: () => void }[] = [
-    { label: 'Register Plot', sub: 'Walk the boundary', icon: 'map', tint: 'tint-sky c-sky', href: '/officer/plot/' },
-    { label: 'Capture Crop Photo', sub: 'Stage or damage', icon: 'camera', tint: 'tint c-forest', onClick: () => { openCapture(null, 'home'); router.push('/officer/capture/'); } },
-    { label: 'File Damage Claim', sub: none ? 'Rahim Uddin · flood' : 'View status', icon: 'file-plus', tint: 'tint-amber c-amber', href: '/officer/claim/' },
-    { label: 'Sync Queue', sub: `${queue.length} pending`, icon: 'refresh', tint: 'tint-leaf c-leaf', href: '/officer/sync/' },
+    { label: t('Register Plot'), sub: t('Walk the boundary'), icon: 'map', tint: 'tint-sky c-sky', href: '/officer/plot/' },
+    { label: t('Capture Crop Photo'), sub: t('Stage or damage'), icon: 'camera', tint: 'tint c-forest', onClick: () => { openCapture(null, 'home'); router.push('/officer/capture/'); } },
+    { label: t('File Damage Claim'), sub: none ? t('Rahim Uddin · flood') : t('View status'), icon: 'file-plus', tint: 'tint-amber c-amber', href: '/officer/claim/' },
+    { label: t('Sync Queue'), sub: t('{n} pending', { n: f.d(queue.length) }), icon: 'refresh', tint: 'tint-leaf c-leaf', href: '/officer/sync/' },
   ];
 
   const visits: { name: string; task: string; icon: IconName; tint: string; badge: BadgeKind; time: string; href: string }[] = [
-    { name: 'Rahim Uddin', task: none ? 'Flash-flood damage photos · file claim' : `Claim ${stage === 'queued' ? 'saved offline' : 'submitted'} · CLM-B27-0093`, icon: 'waves', tint: 'tint-coral c-coral', badge: none ? 'b-amber' : 'b-green', time: none ? '09:30 · due' : 'Done', href: '/officer/claim/' },
-    { name: 'Jahanara Begum', task: done ? (plot.saved ? 'Enrolled · plot registered' : 'Enrolled · plot boundary next') : 'New enrolment + plot boundary', icon: 'user-plus', tint: 'tint-sky c-sky', badge: done ? 'b-green' : 'b-sky', time: done ? 'Done' : '11:00', href: done ? '/officer/plot/' : '/officer/register/' },
-    { name: 'Shafiq Mia', task: 'Flowering photo due · Beheli', icon: 'camera', tint: 'tint c-forest', badge: 'b-gray', time: '14:30', href: '/officer/farmers/' },
+    { name: 'Rahim Uddin', task: none ? t('Flash-flood damage photos · file claim') : t(stage === 'queued' ? 'Claim saved offline · {id}' : 'Claim submitted · {id}', { id: 'CLM-B27-0093' }), icon: 'waves', tint: 'tint-coral c-coral', badge: none ? 'b-amber' : 'b-green', time: none ? t('09:30 · due') : t('Done'), href: '/officer/claim/' },
+    { name: 'Jahanara Begum', task: done ? (plot.saved ? t('Enrolled · plot registered') : t('Enrolled · plot boundary next')) : t('New enrolment + plot boundary'), icon: 'user-plus', tint: 'tint-sky c-sky', badge: done ? 'b-green' : 'b-sky', time: done ? t('Done') : f.d('11:00'), href: done ? '/officer/plot/' : '/officer/register/' },
+    { name: 'Shafiq Mia', task: t('Flowering photo due · Beheli'), icon: 'camera', tint: 'tint c-forest', badge: 'b-gray', time: f.d('14:30'), href: '/officer/farmers/' },
   ];
 
   const activity: { text: string; time: string; dot: string }[] = [];
-  if (plot.saved) activity.push({ text: 'Plot boundary saved · PLT-SUN-JML-0431-A', time: 'Just now', dot: 'var(--sky)' });
-  if (done) activity.push({ text: `Enrolled ${reg.name} · insurance bundled with loan`, time: 'Just now', dot: 'var(--leaf)' });
-  if (!none) activity.push({ text: stage === 'queued' ? 'Damage claim saved offline · Rahim Uddin' : 'Damage claim submitted · Rahim Uddin', time: 'Today, 09:48', dot: 'var(--coral)' });
+  if (plot.saved) activity.push({ text: t('Plot boundary saved · {id}', { id: 'PLT-SUN-JML-0431-A' }), time: t('Just now'), dot: 'var(--sky)' });
+  if (done) activity.push({ text: t('Enrolled {name} · insurance bundled with loan', { name: t(reg.name) }), time: t('Just now'), dot: 'var(--leaf)' });
+  if (!none) activity.push({ text: stage === 'queued' ? t('Damage claim saved offline · Rahim Uddin') : t('Damage claim submitted · Rahim Uddin'), time: t('Today, 09:48'), dot: 'var(--coral)' });
   activity.push(
-    { text: 'Synced 14 photos and 2 plot boundaries', time: 'Today, 09:12', dot: 'var(--leaf)' },
-    { text: 'Flash-flood alert for Jamalganj haors', time: '11 Apr, 13:05', dot: 'var(--amber)' },
-    { text: 'Pre-harvest photo · Rahim Uddin · quality 90', time: '8 Apr, 10:21', dot: 'var(--leaf)' },
+    { text: t('Synced {a} photos and {b} plot boundaries', { a: f.d(14), b: f.d(2) }), time: t('Today, 09:12'), dot: 'var(--leaf)' },
+    { text: t('Flash-flood alert for Jamalganj haors'), time: t('11 Apr, 13:05'), dot: 'var(--amber)' },
+    { text: t('Pre-harvest photo · Rahim Uddin · quality {q}', { q: f.d(90) }), time: t('8 Apr, 10:21'), dot: 'var(--leaf)' },
   );
 
   const stats: { icon: IconName; tint: string; value: number; label: string; style?: string }[] = [
-    { icon: 'users', tint: 'tint-leaf c-leaf', value: 42 + (done ? 1 : 0), label: 'Farmers registered' },
-    { icon: 'map', tint: 'tint-sky c-sky', value: 3 + (plot.saved ? 1 : 0), label: 'Plots awaiting baseline photo' },
-    { icon: 'camera', tint: 'tint c-forest', value: 5, label: 'Crop-stage photos due this week' },
-    { icon: 'alert', tint: 'tint-amber c-amber', value: none ? 1 : 0, label: none ? 'Claim to file · flash flood' : 'Claims requiring attention', style: none ? 'border-color:#E8C77E;background:#FFFBF1' : undefined },
+    { icon: 'users', tint: 'tint-leaf c-leaf', value: 42 + (done ? 1 : 0), label: t('Farmers registered') },
+    { icon: 'map', tint: 'tint-sky c-sky', value: 3 + (plot.saved ? 1 : 0), label: t('Plots awaiting baseline photo') },
+    { icon: 'camera', tint: 'tint c-forest', value: 5, label: t('Crop-stage photos due this week') },
+    { icon: 'alert', tint: 'tint-amber c-amber', value: none ? 1 : 0, label: none ? t('Claim to file · flash flood') : t('Claims requiring attention'), style: none ? 'border-color:#E8C77E;background:#FFFBF1' : undefined },
   ];
 
   return (
     <div className="page">
-      <PageHeader desktopOnly kicker="KrishiVision Bima · Field" title="Field Officer" sub="Jamalganj upazila, Sunamganj · Boro 2027" />
+      <PageHeader desktopOnly kicker={t('KrishiVision Bima · Field')} title={t('Field Officer')} sub={t('Jamalganj upazila, Sunamganj · Boro 2027')} />
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-6">
         <div className="col g16 min-w-0">
           <Reveal className="hero-forest r-l rel ovh" >
             <div style={{ padding: 18, color: '#fff' }}>
               <div className="row between">
-                <span className="badge" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff' }}><Icon name="sprout" size="xs" />Boro 2027 · Pre-harvest</span>
-                <span className="t-xs" style={{ opacity: 0.9 }}>Mon, 12 Apr 2027</span>
+                <span className="badge" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff' }}><Icon name="sprout" size="xs" />{t('Boro 2027 · Pre-harvest')}</span>
+                <span className="t-xs" style={{ opacity: 0.9 }}>{t('Mon, 12 Apr 2027')}</span>
               </div>
-              <p className="h2" style={{ marginTop: 14, fontSize: 23 }}>Shubho shokal, Nasrin</p>
-              <p className="t-sm" style={{ opacity: 0.9 }}>Field Officer · Jamalganj upazila, Sunamganj</p>
+              <p className="h2" style={{ marginTop: 14, fontSize: 23 }}>{t('Shubho shokal, Nasrin')}</p>
+              <p className="t-sm" style={{ opacity: 0.9 }}>{t('Field Officer · Jamalganj upazila, Sunamganj')}</p>
               <div className="row g16 wrap" style={{ marginTop: 14 }}>
-                <span className="row g6 t-xs w6"><Icon name="pin" size="xs" />6 visits today</span>
-                <span className="row g6 t-xs w6"><Icon name="waves" size="xs" />Flash-flood alert, 11 Apr</span>
+                <span className="row g6 t-xs w6"><Icon name="pin" size="xs" />{t('{n} visits today', { n: f.d(6) })}</span>
+                <span className="row g6 t-xs w6"><Icon name="waves" size="xs" />{t('Flash-flood alert, 11 Apr')}</span>
               </div>
             </div>
           </Reveal>
 
-          <Reveal index={1}><Link href="/officer/register/" className="btn btn-lg btn-primary btn-block"><Icon name="user-plus" />Register New Farmer</Link></Reveal>
+          <Reveal index={1}><Link href="/officer/register/" className="btn btn-lg btn-primary btn-block"><Icon name="user-plus" />{t('Register New Farmer')}</Link></Reveal>
 
           <div className="grid2 g10 lg:!grid-cols-4">
             {stats.map((s, i) => (
@@ -82,7 +84,7 @@ export function OfficerHome() {
           </div>
 
           <div className="col g8">
-            <span className="label">Quick actions</span>
+            <span className="label">{t('Quick actions')}</span>
             <div className="grid2 g10">
               {quick.map((q, i) => {
                 const body = (
@@ -105,12 +107,12 @@ export function OfficerHome() {
 
         <div className="col g16 min-w-0">
           <div className="col g8">
-            <div className="row between"><span className="label">Today&apos;s field visits</span><span className="t-xs faint">3 of 6 shown</span></div>
+            <div className="row between"><span className="label">{t("Today's field visits")}</span><span className="t-xs faint">{t('{a} of {b} shown', { a: f.d(3), b: f.d(6) })}</span></div>
             <div className="card ovh">
               {visits.map((v) => (
                 <Link key={v.name} href={v.href} className="row g12 w100 bb" style={{ padding: '12px 14px', minHeight: 60 }}>
                   <span className={`icbox icbox-s ${v.tint}`}><Icon name={v.icon} size="s" /></span>
-                  <span className="col grow"><span className="t-sm w7">{v.name}</span><span className="t-xs muted">{v.task}</span></span>
+                  <span className="col grow"><span className="t-sm w7">{t(v.name)}</span><span className="t-xs muted">{v.task}</span></span>
                   <span className={`badge ${v.badge}`}>{v.time}</span>
                 </Link>
               ))}
@@ -118,18 +120,18 @@ export function OfficerHome() {
           </div>
 
           <div className="col g8">
-            <span className="label">Upcoming crop-stage reminders</span>
+            <span className="label">{t('Upcoming crop-stage reminders')}</span>
             <div className="row g8" style={{ overflowX: 'auto', paddingBottom: 4 }}>
               {[...REMINDERS, { when: done ? 'Within 7 days' : '15 Apr', cls: 'faint', name: 'Jahanara Begum', stage: 'Baseline photo' }].map((r) => (
                 <div key={r.name} className="card-s col g4" style={{ padding: '10px 12px', minWidth: 150, background: '#fff' }}>
-                  <span className={`t-xs w7 ${r.cls}`}>{r.when}</span><span className="t-sm w6">{r.name}</span><span className="t-xs faint">{r.stage}</span>
+                  <span className={`t-xs w7 ${r.cls}`}>{t(r.when)}</span><span className="t-sm w6">{t(r.name)}</span><span className="t-xs faint">{t(r.stage)}</span>
                 </div>
               ))}
             </div>
           </div>
 
           <div className="col g8">
-            <span className="label">Recent activity</span>
+            <span className="label">{t('Recent activity')}</span>
             <ol className="card p16 col">
               {activity.slice(0, 5).map((a, i) => (
                 <li key={i} className="row start g12">

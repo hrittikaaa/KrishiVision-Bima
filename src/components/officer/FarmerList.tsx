@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { OFFICER_FARMERS } from '@/data/farmers';
+import { useI18n } from '@/i18n';
 import type { BadgeKind } from '@/lib/types';
 import { useDemo } from '@/store/demo';
 import { useUi } from '@/store/ui';
@@ -16,6 +17,7 @@ const RAHIM_STATUS: Record<string, [string, BadgeKind]> = {
 
 export function FarmerList() {
   const { stage, reg, plot, pushToast } = useDemo();
+  const { t, tp, f: fm } = useI18n();
   const q = useUi((s) => s.farmerQ);
   const setQ = useUi((s) => s.setFarmerQ);
   const [rs, rb] = RAHIM_STATUS[stage];
@@ -27,11 +29,11 @@ export function FarmerList() {
 
   return (
     <div className="page">
-      <PageHeader desktopOnly kicker="Jamalganj · 42 farmers" title="My farmers" />
+      <PageHeader desktopOnly kicker={t('Jamalganj · 42 farmers')} title={t('My farmers')} />
       <div className="col g12 lg:mt-4">
         <label className="row g8 card-s" style={{ padding: '0 12px', background: '#fff' }}>
           <Icon name="search" className="faint" />
-          <input className="input" placeholder="Search farmers, plots, villages" aria-label="Search farmers" value={q} onChange={(e) => setQ(e.target.value)} style={{ border: 0, boxShadow: 'none', padding: 0, minHeight: 48 }} />
+          <input className="input" placeholder={t('Search farmers, plots, villages')} aria-label={t('Search farmers')} value={q} onChange={(e) => setQ(e.target.value)} style={{ border: 0, boxShadow: 'none', padding: 0, minHeight: 48 }} />
         </label>
         <div className="grid gap-3 lg:grid-cols-2">
           {rows.map((f, i) => {
@@ -39,9 +41,9 @@ export function FarmerList() {
               <>
                 <span className="icbox" style={{ background: 'var(--sage)', color: 'var(--forest)', fontWeight: 800 }}>{f.ini}</span>
                 <span className="col grow g2">
-                  <span className="t-md w7">{f.name}</span>
-                  <span className="t-xs muted">{f.place} · <span className="mono">{f.plot}</span></span>
-                  <span className="row g6" style={{ marginTop: 4 }}><span className={`badge ${f.badge}`}>{f.status}</span><span className="t-xs faint">{f.photos}</span></span>
+                  <span className="t-md w7">{t(f.name)}</span>
+                  <span className="t-xs muted">{tp(f.place)} · <span className="mono">{f.plot}</span></span>
+                  <span className="row g6" style={{ marginTop: 4 }}><span className={`badge ${f.badge}`}>{t(f.status)}</span><span className="t-xs faint">{fm.d(t(f.photos))}</span></span>
                 </span>
                 <Icon name="chev-r" className="faint" />
               </>
@@ -55,7 +57,7 @@ export function FarmerList() {
               </Reveal>
             );
           })}
-          {rows.length === 0 && <p className="card p20 t-sm muted">No farmers match “{q}”.</p>}
+          {rows.length === 0 && <p className="card p20 t-sm muted">{t('No farmers match “{q}”.', { q })}</p>}
         </div>
       </div>
     </div>

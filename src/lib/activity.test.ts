@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { awaitingCount, insurerActivity, mfiNotes } from './activity';
+import type { Thread } from '@/data/chat';
+import { awaitingCount, disputeNotes, insurerActivity, mfiNotes } from './activity';
 
 describe('insurerActivity', () => {
   it('starts with the seeded escalations before Rahim files anything', () => {
@@ -43,5 +44,30 @@ describe('mfiNotes', () => {
   });
   it('always keeps the flood alert', () => {
     expect(mfiNotes('none').some((n) => n.who === 'Flood alert')).toBe(true);
+  });
+  it('tells the MFI when the claim is under review, escalated or rejected', () => {
+    expect(mfiNotes('verifying')[0].what).toBe('CLM-B27-0093 is under review');
+    expect(mfiNotes('review')[0].what).toBe('CLM-B27-0093 is under review');
+    expect(mfiNotes('human')[0].what).toBe('escalated CLM-B27-0093 for human assessment');
+    expect(mfiNotes('rejected')[0].what).toContain('rejected CLM-B27-0093');
+  });
+  it('says nothing about the claim before it is filed', () => {
+    expect(mfiNotes('none').some((n) => n.what.includes('CLM-B27-0093'))).toBe(false);
+  });
+  it('keeps the flood alert in view at every stage', () => {
+    for (const s of ['verifying', 'review', 'human', 'approved', 'paid', 'rejected'] as const) expect(mfiNotes(s).some((n) => n.who === 'Flood alert')).toBe(true);
+  });
+});
+
+describe('disputeNotes', () => {
+  const t = (id: string, by: 'insurer' | 'mfi' | null): Thread => ({ id, title: id, sub: '', msgs: [], unread: { insurer: 0, mfi: 0 }, typing: null, dispute: by ? { by, reason: 'Amount differs', at: 'Just now' } : null });
+  it('shows an open dispute only to the side that did not raise it', () => {
+    const threads = [t('CLM-B27-0088', 'mfi'), t('CLM-B27-0092', null)];
+    expect(disputeNotes(threads, 'insurer').map((n) => n.what)).toEqual(['raised a dispute on CLM-B27-0088 · Amount differs']);
+    expect(disputeNotes(threads, 'mfi')).toEqual([]);
+  });
+  it('links to where each side works on claims', () => {
+    const threads = [t('CLM-B27-0088', 'insurer')];
+    expect(disputeNotes(threads, 'mfi')[0].href).toBe('/mfi/payouts/');
   });
 });

@@ -1,5 +1,6 @@
 import type { IconName } from '@/components/ui/Icon';
 import { CLAIM_ROWS, rahimRow, type ClaimRow, type ClaimStatus } from '@/data/claims';
+import { EN, type I18n } from '@/i18n/core';
 import type { Stage } from './types';
 
 export const synced = (s: Stage): boolean => s !== 'none' && s !== 'queued';
@@ -46,19 +47,19 @@ export interface Kpi {
   href?: string; hrefLabel?: string;
 }
 
-export function insurerKpis(stage: Stage): Kpi[] {
+export function insurerKpis(stage: Stage, { t, f }: I18n = EN): Kpi[] {
   const s = synced(stage) ? 1 : 0;
   const aiDone = ['review', 'human', 'approved', 'paid', 'rejected'].includes(stage) ? 1 : 0;
   const open = ['verifying', 'review', 'human'].includes(stage) ? 1 : 0;
   const decided = stage === 'approved' || stage === 'paid';
   return [
-    { label: 'Active policies', href: '/insurer/policies/', hrefLabel: 'Open policies', v: 2846, icon: 'shield', tint: 'tint c-forest', sub: '+12 this week', subCls: 'c-leaf', series: [2780, 2795, 2810, 2822, 2834, 2846], color: '#1F4D3A' },
-    { label: 'Claims submitted', href: '/insurer/queue/', hrefLabel: 'Open claims queue', v: 213 + s, icon: 'file-plus', tint: 'tint-sky c-sky', sub: `+${101 + s} since 11 Apr`, subCls: 'c-amber', series: [6, 15, 29, 51, 112, 213 + s], color: '#2E8FB8' },
-    { label: 'Awaiting review', href: '/insurer/queue/', hrefLabel: 'Open claims queue', v: 36 + open, icon: 'hourglass', tint: 'tint-amber c-amber', sub: 'Median age 1.6 d', subCls: 'faint', series: [12, 18, 22, 30, 41, 36], color: '#D69A22' },
-    { label: 'AI-verified claims', href: '/insurer/queue/', hrefLabel: 'Open claims queue', v: 152 + aiDone, icon: 'cpu', tint: 'tint-sky c-sky', sub: '71% of submitted', subCls: 'faint', series: [4, 10, 21, 38, 88, 152 + aiDone], color: '#2E8FB8' },
-    { label: 'Needing human assessment', href: '/insurer/assessments/', hrefLabel: 'Open assessments', v: 29 + (stage === 'human' ? 1 : 0), icon: 'user', tint: 'tint-amber c-amber', sub: 'Confidence < 70%', subCls: 'faint', series: [2, 3, 6, 9, 24, 29 + (stage === 'human' ? 1 : 0)], color: '#D9614C' },
-    { label: 'Total insured crop value', href: '/insurer/policies/', hrefLabel: 'Open policies', v: 'Tk 9.86 Cr', icon: 'sprout', tint: 'tint-leaf c-leaf', sub: 'Boro 2027', subCls: 'faint', series: [9.1, 9.3, 9.5, 9.6, 9.8, 9.86], color: '#3E9B57' },
-    { label: 'Median time to decision', href: '/insurer/reports/', hrefLabel: 'Open reports', v: '2.4 days', icon: 'clock', tint: 'tint c-forest', sub: '−2.4 d vs early season', subCls: 'c-leaf', series: [4.8, 4.1, 3.6, 3.2, 2.9, 2.4], color: '#1F4D3A' },
-    { label: 'Approved payouts', href: '/insurer/reports/', hrefLabel: 'Open reports', v: decided ? 'Tk 41.5 L' : 'Tk 41.2 L', icon: 'wallet', tint: 'tint-leaf c-leaf', sub: '81% settled to MFIs', subCls: 'faint', series: [2, 5, 9, 15, 28, decided ? 41.5 : 41.2], color: '#3E9B57' },
+    { label: t('Active policies'), href: '/insurer/policies/', hrefLabel: t('Open policies'), v: 2846, icon: 'shield', tint: 'tint c-forest', sub: t('+{n} this week', { n: f.d(12) }), subCls: 'c-leaf', series: [2780, 2795, 2810, 2822, 2834, 2846], color: '#1F4D3A' },
+    { label: t('Claims submitted'), href: '/insurer/queue/', hrefLabel: t('Open claims queue'), v: 213 + s, icon: 'file-plus', tint: 'tint-sky c-sky', sub: t('+{n} since 11 Apr', { n: f.d(101 + s) }), subCls: 'c-amber', series: [6, 15, 29, 51, 112, 213 + s], color: '#2E8FB8' },
+    { label: t('Awaiting review'), href: '/insurer/queue/', hrefLabel: t('Open claims queue'), v: 36 + open, icon: 'hourglass', tint: 'tint-amber c-amber', sub: t('Median age {n} d', { n: f.d('1.6') }), subCls: 'faint', series: [12, 18, 22, 30, 41, 36], color: '#D69A22' },
+    { label: t('AI-verified claims'), href: '/insurer/queue/', hrefLabel: t('Open claims queue'), v: 152 + aiDone, icon: 'cpu', tint: 'tint-sky c-sky', sub: t('{p} of submitted', { p: f.d('71%') }), subCls: 'faint', series: [4, 10, 21, 38, 88, 152 + aiDone], color: '#2E8FB8' },
+    { label: t('Needing human assessment'), href: '/insurer/assessments/', hrefLabel: t('Open assessments'), v: 29 + (stage === 'human' ? 1 : 0), icon: 'user', tint: 'tint-amber c-amber', sub: t('Confidence < {p}', { p: f.d('70%') }), subCls: 'faint', series: [2, 3, 6, 9, 24, 29 + (stage === 'human' ? 1 : 0)], color: '#D9614C' },
+    { label: t('Total insured crop value'), href: '/insurer/policies/', hrefLabel: t('Open policies'), v: 'Tk 9.86 Cr', icon: 'sprout', tint: 'tint-leaf c-leaf', sub: t('Boro 2027'), subCls: 'faint', series: [9.1, 9.3, 9.5, 9.6, 9.8, 9.86], color: '#3E9B57' },
+    { label: t('Median time to decision'), href: '/insurer/reports/', hrefLabel: t('Open reports'), v: '2.4 days', icon: 'clock', tint: 'tint c-forest', sub: t('−{n} d vs early season', { n: f.d('2.4') }), subCls: 'c-leaf', series: [4.8, 4.1, 3.6, 3.2, 2.9, 2.4], color: '#1F4D3A' },
+    { label: t('Approved payouts'), href: '/insurer/reports/', hrefLabel: t('Open reports'), v: decided ? 'Tk 41.5 L' : 'Tk 41.2 L', icon: 'wallet', tint: 'tint-leaf c-leaf', sub: t('{p} settled to MFIs', { p: f.d('81%') }), subCls: 'faint', series: [2, 5, 9, 15, 28, decided ? 41.5 : 41.2], color: '#3E9B57' },
   ];
 }

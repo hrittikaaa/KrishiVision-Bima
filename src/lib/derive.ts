@@ -1,6 +1,7 @@
 import type { IconName } from '@/components/ui/Icon';
 import { GUIDE_COPY } from '@/data/copy';
 import { RAHIM_ID } from '@/data/claims';
+import { EN, type I18n } from '@/i18n/core';
 import type { Stage } from './types';
 
 export interface Guide {
@@ -24,6 +25,9 @@ const GUIDE_HREF: Record<Stage, string> = {
   rejected: '/farmer/claim/',
 };
 
+/** '1 of 5' → '১ / ৫' in Bangla; 'end' is translated. */
+export const stepLabel = (step: string, { t, f }: I18n = EN): string => (step === 'end' ? t('end') : f.lang === 'bn' ? f.d(step.replace(' of ', ' / ')) : step);
+
 export function guideFor(stage: Stage, online: boolean): Guide {
   const g = GUIDE_COPY[stage];
   void online;
@@ -32,17 +36,17 @@ export function guideFor(stage: Stage, online: boolean): Guide {
 
 export interface TraceItem { ws: 'Field Officer' | 'Insurer' | 'MFI' | 'Farmer'; text: string; icon: IconName; tint: string; href: string }
 
-export function traceFor(stage: Stage, vstep: number): TraceItem[] {
+export function traceFor(stage: Stage, vstep: number, { t, f }: I18n = EN): TraceItem[] {
   const synced = stage !== 'none' && stage !== 'queued';
-  const off = ({ none: 'Not filed yet', queued: 'Saved offline · waiting to sync' } as Partial<Record<Stage, string>>)[stage] ?? 'Submitted 12 Apr, 09:48';
+  const off = t(({ none: 'Not filed yet', queued: 'Saved offline · waiting to sync' } as Partial<Record<Stage, string>>)[stage] ?? 'Submitted 12 Apr, 09:48');
   const ins: Record<Stage, string> = {
-    none: 'Not received', queued: 'Not received — still on the phone', verifying: `AI verifying · stage ${Math.min(6, vstep + 1)} of 6`,
-    review: 'AI verified 0.91 · awaiting decision', human: 'With a human assessor', approved: 'Approved by Farhana Islam', paid: 'Approved · paid', rejected: 'Rejected',
+    none: t('Not received'), queued: t('Not received — still on the phone'), verifying: t('AI verifying · stage {n} of 6', { n: f.d(Math.min(6, vstep + 1)) }),
+    review: t('AI verified {c} · awaiting decision', { c: f.d('0.91') }), human: t('With a human assessor'), approved: t('Approved by Farhana Islam'), paid: t('Approved · paid'), rejected: t('Rejected'),
   };
-  const mfi = ({ approved: 'Loan settlement pending', paid: 'Loan settled via insurance', rejected: 'Loan due 30 May · reschedule' } as Partial<Record<Stage, string>>)[stage] ?? 'Loan current · due 30 May';
+  const mfi = t(({ approved: 'Loan settlement pending', paid: 'Loan settled via insurance', rejected: 'Loan due 30 May · reschedule' } as Partial<Record<Stage, string>>)[stage] ?? 'Loan current · due 30 May');
   const far: Record<Stage, string> = {
-    none: 'Policy active', queued: 'Officer recorded the damage', verifying: 'SMS: photos received', review: 'Claim under review', human: 'Claim under review',
-    approved: 'SMS: claim approved', paid: 'SMS: Tk 3,750 to bKash', rejected: 'SMS: claim not approved',
+    none: t('Policy active'), queued: t('Officer recorded the damage'), verifying: t('SMS: photos received'), review: t('Claim under review'), human: t('Claim under review'),
+    approved: t('SMS: claim approved'), paid: t('SMS: {amt} to bKash', { amt: f.money(3750) }), rejected: t('SMS: claim not approved'),
   };
   return [
     { ws: 'Field Officer', text: off, icon: 'camera', tint: 'tint c-forest', href: '/officer/claim/' },
