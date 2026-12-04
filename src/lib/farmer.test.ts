@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claimCardFor, messagesFor, policyRows, trackerFor } from './farmer';
+import { claimCardFor, coverFor, messagesFor, moneyFor, nextStepFor, policyRows, trackerFor } from './farmer';
 
 describe('trackerFor', () => {
   it('has nothing to track before a claim exists', () => expect(trackerFor('none', 'en')).toEqual([]));
@@ -65,5 +65,51 @@ describe('policyRows', () => {
     expect(bn.find((r) => r.k === 'বীমার পরিমাণ')?.v).toBe('৳৪০,০০০');
     expect(en.find((r) => r.k === 'Sum insured')?.v).toBe('Tk 40,000');
     expect(en.find((r) => r.k === 'Premium (in the loan)')?.v).toBe('Tk 800');
+  });
+});
+
+describe('nextStepFor', () => {
+  it('has a step for every stage, in both languages', () => {
+    for (const lang of ['en', 'bn'] as const)
+      for (const st of ['none', 'queued', 'verifying', 'review', 'human', 'approved', 'paid', 'rejected'] as const) {
+        const n = nextStepFor(st, lang);
+        expect(n.title.length).toBeGreaterThan(0);
+        if (n.hl) expect(n.text).toContain(n.hl);
+      }
+  });
+  it('tells the farmer when the answer is nothing, and who to talk to after a rejection', () => {
+    expect(nextStepFor('none', 'en').title).toBe('Nothing to do right now');
+    expect(nextStepFor('rejected', 'en').tone).toBe('bad');
+    expect(nextStepFor('paid', 'en').text).toContain('Tk 3,750');
+  });
+});
+
+describe('coverFor', () => {
+  it('counts the days left to the end of the policy period', () => {
+    expect(coverFor('en', '2027-04-14').daysLeft).toBe(47);
+    expect(coverFor('bn', '2027-04-14').headline).toBe('৪৭ দিন বাকি');
+  });
+  it('labels the marker with the date and how much of the cover is used', () => {
+    expect(coverFor('en', '2027-04-14').tip).toEqual({ date: 'Today · 14 Apr 2027', used: '103 of 150 days used' });
+    expect(coverFor('bn', '2027-04-14').tip.date).toBe('আজ · ১৪ এপ্রিল ২০২৭');
+  });
+  it('places today inside the bar and clamps outside the period', () => {
+    const c = coverFor('en', '2027-04-14');
+    expect(c.pct).toBeGreaterThan(65);
+    expect(c.pct).toBeLessThan(72);
+    expect(coverFor('en', '2026-12-01').pct).toBe(0);
+    expect(coverFor('en', '2027-07-01').daysLeft).toBe(0);
+  });
+});
+
+describe('moneyFor', () => {
+  it('says nothing extra is owed before a payout', () => {
+    expect(moneyFor('none', 'en').headline).toBe('No extra payment needed');
+    expect(moneyFor('none', 'en').rows.map((r) => r.v)).toEqual(['Tk 40,000', 'Tk 25,000', 'Tk 800']);
+  });
+  it('splits the payout loan-first once approved', () => {
+    const m = moneyFor('paid', 'en');
+    expect(m.settled).toBe(true);
+    expect(m.rows.map((r) => r.v)).toEqual(['Tk 30,000', 'Tk 26,250', 'Tk 3,750']);
   });
 });

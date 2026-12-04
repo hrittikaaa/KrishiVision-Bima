@@ -62,11 +62,14 @@ export function Camera() {
   );
 
   return (
-    <div className="flex h-dvh min-h-[600px] flex-col bg-[#0B1410] text-white lg:flex-row lg:gap-5 lg:p-5">
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+    // Phones are full-bleed (100dvh). On desktop the page sits under the 76px header and above main's 2rem bottom padding,
+    // so size it to what is left (minus its own 1rem top margin). The camera is a phone app, so it is shown as a portrait
+    // phone-shaped frame, centred, with the quality panel beside it, instead of stretching the viewfinder across the page.
+    <div className="flex h-dvh min-h-[600px] flex-col bg-[#0B1410] text-white lg:mx-3 lg:mt-4 lg:h-[calc(100dvh-76px-3rem)] lg:min-h-[520px] lg:flex-row lg:items-start lg:justify-center lg:gap-8 lg:bg-transparent">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:h-full lg:min-w-[340px] lg:max-w-[440px] lg:flex-none lg:aspect-[9/18] lg:overflow-hidden lg:rounded-[40px] lg:border-[8px] lg:border-[#1B2B23] lg:bg-[#0B1410] lg:shadow-[0_18px_50px_rgba(11,20,16,0.35)]">
         <div className="row between" style={{ padding: '12px 12px 8px' }}>
           <Link href={back} className="icon-btn" aria-label={t('Close camera')} style={{ color: '#fff' }}><Icon name="x" /></Link>
-          <div className="col" style={{ alignItems: 'center' }}><span className="t-xs" style={{ opacity: 0.8 }}>{t('Rahim Uddin')} · PLT-SUN-JML-0417-A</span><h1 className="t-sm w7">{t('{stage} photo', { stage: t(cur.label) })}</h1></div>
+          <div className="col min-w-0" style={{ alignItems: 'center' }}><span className="t-xs max-w-full truncate" style={{ opacity: 0.8 }}>{t('Rahim Uddin')} · PLT-SUN-JML-0417-A</span><h1 className="t-sm w7">{t('{stage} photo', { stage: t(cur.label) })}</h1></div>
           <span className="badge" style={{ background: 'rgba(126,203,143,0.18)', color: '#9EEBB0' }}><Icon name="pin" />{t('In plot')}</span>
         </div>
         <div className="row g6" style={{ padding: '0 12px 10px', overflowX: 'auto', scrollbarWidth: 'none' }} role="group" aria-label={t('Photo stage')}>
@@ -85,9 +88,10 @@ export function Camera() {
             <g stroke="rgba(255,255,255,0.35)" strokeWidth={2}><line x1={320} y1={0} x2={320} y2={720} /><line x1={640} y1={0} x2={640} y2={720} /><line x1={0} y1={240} x2={960} y2={240} /><line x1={0} y1={480} x2={960} y2={480} /></g>
             <line x1={0} y1={244} x2={960} y2={244} stroke="#9EEBB0" strokeWidth={3} strokeDasharray="14 10" />
             <rect x={548} y={118} width={84} height={290} rx={10} fill="none" stroke={stick} strokeWidth={4} strokeDasharray="12 8" />
+            {/* In the SVG so the label stays pinned to the stick whatever the viewfinder's crop. Below the box, clear of the GPS stamp at the top. */}
+            <text x={590} y={440} textAnchor="middle" fontSize={24} fontWeight={700} fill={stick} stroke="rgba(0,0,0,0.55)" strokeWidth={4} paintOrder="stroke">{t('Marker stick')}</text>
             {fail && <rect x={150} y={300} width={660} height={330} rx={16} fill="rgba(217,97,76,0.16)" stroke="#FF8A73" strokeWidth={5} strokeDasharray="18 10" />}
           </svg>
-          <span className="t-xs w7 abs" style={{ left: '50%', top: '9%', transform: 'translateX(8%)', color: stick, textShadow: '0 1px 3px rgba(0,0,0,0.7)' }}>{t('Marker stick')}</span>
           <span className="t-xs w6 abs" style={{ left: 10, top: '31%', color: '#9EEBB0', textShadow: '0 1px 3px rgba(0,0,0,0.7)' }}>{t('Horizon guide')}</span>
           <span className="ai-tag" style={{ left: 'auto', right: 10, bottom: 10 }}>{t(AI_LABEL)}</span>
 
@@ -97,9 +101,9 @@ export function Camera() {
           </div>
 
           {live && (
-            <div className="glass-dark row g10 abs" style={{ left: '50%', bottom: 12, transform: 'translateX(-50%)', padding: '8px 12px', borderRadius: 999, whiteSpace: 'nowrap' }}>
+            <div className="glass-dark row g10 abs" style={{ left: '50%', bottom: 40, transform: 'translateX(-50%)', padding: '8px 12px', borderRadius: 999, whiteSpace: 'nowrap' }}>
               <span className="rel" style={{ width: 44, height: 14, borderRadius: 99, background: 'rgba(255,255,255,0.18)' }}><span className="abs" style={{ top: 2, left: 17, width: 10, height: 10, borderRadius: 99, background: '#9EEBB0' }} /></span>
-              <span className="t-xs w7">{t('Aligned with baseline · {p}', { p: f.d('96%') })}</span><span className="t-xs" style={{ opacity: 0.8 }}>{t('tilt {n}°', { n: f.d('1.2') })}</span>
+              <span className="t-xs w7">{t('Aligned with baseline · {p}', { p: f.d('96%') })}</span><span className="t-xs lg:hidden" style={{ opacity: 0.8 }}>{t('tilt {n}°', { n: f.d('1.2') })}</span>
             </div>
           )}
 
@@ -131,9 +135,9 @@ export function Camera() {
         {result && <div className="lg:hidden" style={{ margin: '10px 8px 8px' }}>{ResultCard}</div>}
       </div>
 
-      <aside className="hidden w-[380px] flex-none lg:flex lg:flex-col lg:gap-4" aria-label={t('Photo quality')}>
+      <aside className="hidden w-[360px] flex-none lg:flex lg:max-h-full lg:min-h-0 lg:flex-col lg:gap-4 lg:overflow-y-auto" aria-label={t('Photo quality')}>
         {result ? ResultCard : (
-          <div className="glass-dark col g10 r-l" style={{ padding: 18 }}>
+          <div className="glass-dark col g10 r-l" style={{ padding: 18, background: '#12201A' }}>
             <h2 className="h3">{t('Quality gate')}</h2>
             <p className="t-sm" style={{ opacity: 0.9 }}>{t('Every photo is checked on the phone before it can be used: sharpness, lighting, field visibility, marker stick and GPS inside the plot.')}</p>
             <ul className="col g8">

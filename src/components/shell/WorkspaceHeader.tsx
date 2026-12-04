@@ -124,8 +124,8 @@ export function WorkspaceHeader({ ws, desktopOnly = false }: { ws: Workspace; de
             <button type="button" className="wnav-ib" aria-label={chatWs ? t('Messages, {n} unread', { n: i18n.f.d(chatUnread) }) : t('Messages')} onClick={() => (chatWs ? openChat() : toast('Demo: in-app messaging is not connected', 'ok'))}>
               <Icon name="msg" size="l" />{chatUnread > 0 && <span className="wnav-dot" aria-hidden>{i18n.f.d(chatUnread)}</span>}
             </button>
-            {chatWs ? (
-              <Link href={`/${chatWs}/profile/`} className="flex items-center gap-2 rounded-[12px] p-1 pr-2 hover:bg-white/10" aria-label={t('{user}, {role}. Open profile', { user: t(p.user), role: t(p.role) })}>{who}</Link>
+            {chatWs || ws === 'officer' ? (
+              <Link href={`/${ws}/profile/`} className="flex items-center gap-2 rounded-[12px] p-1 pr-2 hover:bg-white/10" aria-label={t('{user}, {role}. Open profile', { user: t(p.user), role: t(p.role) })}>{who}</Link>
             ) : (
               <button type="button" className="flex items-center gap-2 rounded-[12px] p-1 pr-2 hover:bg-white/10" onClick={() => toast('Demo: this prototype has a single organisation per workspace', 'ok')} aria-label={`${ws === 'farmer' ? p.user : t(p.user)}, ${ws === 'farmer' ? p.role : t(p.role)}`}>{who}</button>
             )}

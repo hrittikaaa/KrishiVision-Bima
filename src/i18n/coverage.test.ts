@@ -81,7 +81,8 @@ describe('bn dictionary covers text that reaches t() at render time', () => {
     // guide
     Object.values(GUIDE_COPY).forEach((g) => add(g.title, g.text, g.cta));
     // officer
-    OFFICER_FARMERS.forEach((f) => { add(f.name, f.status, f.photos); addList(f.place); });
+    OFFICER_FARMERS.forEach((f) => { add(f.name, f.status, f.photos); addList(f.place); if (f.plotPending) add(f.plot); });
+    add('{n} plots to register', 'Walk the 4 corners', 'Fix the marker stick', 'Save the boundary', 'Plot registration steps');
     REMINDERS.forEach((r) => add(r.when, r.name, r.stage));
     add('Within 7 days', '15 Apr', 'Jahanara Begum', 'Baseline photo', OFFICER.name, OFFICER.area, OFFICER.device, ...Object.values(PHOTO_META));
     CAMERA_STAGES.forEach((c) => add(c.label));
