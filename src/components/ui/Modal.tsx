@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useT } from '@/i18n';
 import { EASE_DRAWER, EASE_OUT } from '@/lib/motion';
 import { useMotionOK } from '@/lib/useMotionOK';
 import { Glass } from './Glass';
@@ -23,6 +24,7 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
 /** Shared dialog behaviour: scrim, Escape to close, focus trap, focus restore, scroll lock. */
 export function Overlay({ open, onClose, title, placement, children, className }: OverlayProps) {
   const ok = useMotionOK();
+  const t = useT();
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const closeRef = useRef(onClose);
@@ -96,7 +98,7 @@ export function Overlay({ open, onClose, title, placement, children, className }
               <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4">
                 {placement === 'bottom' && <span className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-[rgba(20,32,43,0.2)]" aria-hidden />}
                 <h2 id={titleId} className="h3">{title}</h2>
-                <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}><Icon name="x" /></button>
+                <button type="button" className="icon-btn" aria-label={t('Close')} onClick={onClose}><Icon name="x" /></button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">{children}</div>
             </Glass>

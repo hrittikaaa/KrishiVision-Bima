@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
-import { DemoBar } from '@/components/shell/DemoBar';
+import { DemoLauncher } from '@/components/shell/DemoLauncher';
 import { AppLayoutGroup } from '@/components/shell/AppLayoutGroup';
 import { DeepLinkSeed } from '@/components/shell/DeepLinkSeed';
+import { LangSync } from '@/components/shell/LangSync';
 import { Toast } from '@/components/ui/Toast';
 import { fontBn, fontMono, fontSans } from '@/lib/fonts';
 import './globals.css';
@@ -20,8 +21,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="kv kv-bg min-h-dvh">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
         <Suspense fallback={null}><DeepLinkSeed /></Suspense>
-        <DemoBar />
+        <LangSync />
         <AppLayoutGroup>{children}</AppLayoutGroup>
+        <DemoLauncher />
         <Toast />
       </body>
     </html>

@@ -19,6 +19,8 @@
 :where(.kv) input,:where(.kv) select,:where(.kv) textarea{font:inherit;color:inherit}
 .kv h1,.kv h2,.kv h3,.kv h4,.kv p{margin:0}
 .bn{font-family:var(--font-bn),var(--font-sans),sans-serif;line-height:1.6}
+/* Bangla mode: the whole workspace uses the Bengali face (Latin glyphs fall through to the sans) and a taller line */
+[data-lang=bn] .kv{font-family:var(--font-bn),var(--font-sans),system-ui,sans-serif;line-height:1.55}
 .mono{font-family:var(--font-mono),ui-monospace,monospace;font-size:.9em;letter-spacing:-.01em}
 .num{font-variant-numeric:tabular-nums}
 /* layout */
