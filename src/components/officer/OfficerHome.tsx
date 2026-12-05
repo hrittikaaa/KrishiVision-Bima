@@ -60,7 +60,7 @@ export function OfficerHome() {
                 <span className="badge" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff' }}><Icon name="sprout" size="xs" />{t('Boro 2027 · Pre-harvest')}</span>
                 <span className="t-xs" style={{ opacity: 0.9 }}>{t('Mon, 12 Apr 2027')}</span>
               </div>
-              <p className="h2" style={{ marginTop: 14, fontSize: 23 }}>{t('Shubho shokal, Nasrin')}</p>
+              <p className="h2" style={{ marginTop: 14, fontSize: 23 }}>{t('Good Morning, Nasrin')}</p>
               <p className="t-sm" style={{ opacity: 0.9 }}>{t('Field Officer · Jamalganj upazila, Sunamganj')}</p>
               <div className="row g16 wrap" style={{ marginTop: 14 }}>
                 <span className="row g6 t-xs w6"><Icon name="pin" size="xs" />{t('{n} visits today', { n: f.d(6) })}</span>
