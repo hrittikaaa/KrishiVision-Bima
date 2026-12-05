@@ -113,3 +113,57 @@ export function Help() {
     </div>
   );
 }
+
+export function Profile() {
+  const { lang, bn, lp } = useBn();
+  const pushToast = useDemo((s) => s.pushToast);
+  const t = FARMER_T[lang];
+  const who = OFFICER.name[lang];
+  const tel = OFFICER.tel[lang];
+  const rows: [string, string, boolean?][] = [
+    [bn ? 'বীমা পলিসি' : 'Policy', 'KVB-POL-B27-00417', true],
+    [bn ? 'গ্রাম' : 'Village', bn ? 'শিবপুর, ফেনারবাক, জামালগঞ্জ' : 'Shibpur, Fenarbak, Jamalganj'],
+    [t.field, t.insuredSub],
+    [bn ? 'মৌসুম' : 'Season', t.season],
+    [bn ? 'ঋণদাতা' : 'Lender', t.mfiLine],
+    [bn ? 'ঋণের রেফারেন্স' : 'Loan reference', 'HU-JML-AG-25-1184', true],
+    [t.bkashTo, 'bKash · 017••••4721', true],
+    [bn ? 'মাঠকর্মী' : 'Field officer', `${who} · ${tel}`],
+  ];
+  return (
+    <div className={wrap(bn)}>
+      <PageHeader desktopOnly kicker="KrishiVision Bima" title={bn ? 'আমার প্রোফাইল' : 'My profile'} />
+      <div className="col g14 lg:mt-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+        <h1 className="h1 lg:hidden" style={{ fontSize: 26 }} {...lp}>{bn ? 'আমার প্রোফাইল' : 'My profile'}</h1>
+        <div className="col g14">
+          <Reveal className="hero-forest r-xl rel ovh">
+            <div className="row g14" style={{ padding: 20, color: '#fff' }}>
+              <span className="wnav-av" style={{ width: 56, height: 56, fontSize: 20 }} aria-hidden>RU</span>
+              <div className="col min-w-0"><span className="h2" {...lp}>{t.name}</span><span className="t-sm" style={{ opacity: 0.9 }} {...lp}>{bn ? 'কৃষক · বোরো ২০২৭' : 'Farmer · Boro 2027'}</span></div>
+            </div>
+          </Reveal>
+          <Reveal index={1} className="card ovh m-0 kv-rows">
+            <dl className="m-0">
+              {rows.map(([k, v, mono]) => (
+                <div key={k} className="row between g12 bb" style={{ padding: '11px 14px', alignItems: 'flex-start' }}>
+                  <dt className="t-sm muted none" {...lp}>{k}</dt>
+                  <dd className={`t-sm w7 m-0 ${mono ? 'mono' : ''}`} style={{ textAlign: 'right', overflowWrap: 'anywhere' }} {...(mono ? {} : lp)}>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+        <Reveal index={2} className="col g10">
+          <div className="card p16 col g10">
+            <span className="label" {...lp}>{bn ? 'ভাষা' : 'Language'}</span>
+            <LangToggle />
+          </div>
+          <Link href="/farmer/messages/" className="btn btn-lg btn-outline" {...lp}><Icon name="msg" />{bn ? 'আমার বার্তা' : 'My messages'}</Link>
+          <Link href="/farmer/help/" className="btn btn-lg btn-outline" {...lp}><Icon name="info" />{bn ? 'সাহায্য' : 'Help'}</Link>
+          <button type="button" className="btn btn-lg btn-outline" onClick={() => pushToast(bn ? `ডেমো: কল করা হয়নি — ${who}, ${tel}` : `Demo: no call placed — ${who}, ${tel}`, 'ok')} {...lp}><Icon name="phone" />{bn ? 'মাঠকর্মীকে ফোন' : 'Call field officer'}</button>
+          <p className="t-xs faint" {...lp}>{bn ? 'এই ডেমোতে সাইন-ইন নেই, তাই লগ আউট করার কিছু নেই।' : 'There is no sign-in in this demo, so there is nothing to log out of.'}</p>
+        </Reveal>
+      </div>
+    </div>
+  );
+}

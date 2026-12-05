@@ -40,15 +40,15 @@ export function FarmerList() {
           <Icon name="search" className="faint" />
           <input className="input" placeholder={t('Search farmers, plots, villages')} aria-label={t('Search farmers')} value={q} onChange={(e) => setQ(e.target.value)} style={{ border: 0, boxShadow: 'none', padding: 0, minHeight: 48 }} />
         </label>
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
           {rows.map((f, i) => {
             const body = (
               <>
                 <span className="icbox" style={{ background: 'var(--sage)', color: 'var(--forest)', fontWeight: 800 }}>{f.ini}</span>
-                <span className="col grow g2">
+                <span className="col grow g2 min-w-0">
                   <span className="t-md w7">{t(f.name)}</span>
                   <span className="t-xs muted">{tp(f.place)} · {f.plot === 'Plot not registered' ? t(f.plot) : <span className="mono">{f.plot}</span>}</span>
-                  <span className="row g6" style={{ marginTop: 4 }}><span className={`badge ${f.badge}`}>{t(f.status)}</span><span className="t-xs faint">{fm.d(t(f.photos))}</span></span>
+                  <span className="row g6 wrap" style={{ marginTop: 4 }}><span className={`badge ${f.badge}`}>{t(f.status)}</span><span className="t-xs faint">{fm.d(t(f.photos))}</span></span>
                 </span>
                 <Icon name="chev-r" className="faint" />
               </>

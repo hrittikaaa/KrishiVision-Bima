@@ -25,8 +25,8 @@ export function Landing() {
         <AiImage img={IMG.t3} tag="full" className="fill" style={{ position: 'absolute', inset: 0 }} />
         <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(15,42,32,0.78),rgba(15,42,32,0.25))]" aria-hidden />
         <div className="absolute right-4 top-4 z-20"><LangToggle tone="dark" short /></div>
-        <div className="relative z-10 col g16 p-6 text-white md:p-10" style={{ maxWidth: 720 }}>
-          <Reveal className="row g10"><img src={LOGO} alt="" width={44} height={44} /><span className="h3">{t('KrishiVision Bima')}</span><span className="badge" style={{ background: 'rgba(255,255,255,0.18)', color: '#fff' }}>{t('Round 1 mockup · demo data')}</span></Reveal>
+        <div className="relative z-10 col g16 p-6 pt-[76px] text-white md:p-10" style={{ maxWidth: 720 }}>
+          <Reveal className="row g10 wrap"><img src={LOGO} alt="" width={44} height={44} /><span className="h3">{t('KrishiVision Bima')}</span><span className="badge" style={{ background: 'rgba(255,255,255,0.18)', color: '#fff' }}>{t('Round 1 mockup · demo data')}</span></Reveal>
           <Reveal index={1}><h1 className="display">{t("Picture-based crop insurance for Bangladesh's haor farmers")}</h1></Reveal>
           <Reveal index={2}><p className="t-lg" style={{ opacity: 0.95 }}>{t("When a flash flood wrecks a paddy field, phone photos of that exact field, checked by AI and satellite context, settle the claim in days. The payout clears the farmer's MFI loan first, so nobody is pushed into debt.")}</p></Reveal>
           <Reveal index={3} className="row g10 wrap">

@@ -52,7 +52,7 @@ export function KpiCard({ label, v, icon, tint, sub, subCls, series, color, inde
         <button type="button" className="abs inset-0 z-0 cursor-pointer rounded-[18px]" aria-label={t('{label}: {v}. View details', { label, v: parts && fmt ? fmt(parts.n) : String(v) })} aria-haspopup="dialog" onClick={() => setOpen(true)} />
         <div className="col g10 pointer-events-none" style={highlight ? { outline: '3px solid rgba(62,155,87,0.35)', borderRadius: 14, outlineOffset: 8 } : undefined}>
           <div className="dcard-h" style={{ alignItems: 'center' }}>
-            <span className="row g10" style={{ minWidth: 0 }}><span className={`icbox icbox-s ${tint}`}><Icon name={icon} size="s" /></span><span className="t-sm w7 muted ellipsis">{label}</span></span>
+            <span className="row g10" style={{ minWidth: 0 }}><span className={`icbox icbox-s ${tint}`}><Icon name={icon} size="s" /></span><span className="t-sm w7 muted min-w-0 leading-snug">{label}</span></span>
             <button type="button" className="kebab pointer-events-auto relative z-10" aria-label={t('More options: {label}', { label })} onClick={() => toast('Demo: card menu (export, pin, full screen) is not connected in the prototype', 'ok')}><Icon name="more-v" size="s" /></button>
           </div>
           <div className="row between g8" style={{ alignItems: 'flex-end' }}>
