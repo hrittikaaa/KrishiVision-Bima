@@ -8,7 +8,7 @@ When a flood or hailstorm wrecks a small farmer's paddy, KrishiVision Bima uses 
 ![UN SDG 1.5](https://img.shields.io/badge/UN%20SDG-1.5-E5243B)
 ![Aethermind 2026](https://img.shields.io/badge/Aethermind-2026-1F2937)
 
-**Links:** [Live mockup](https://krishivision-bima.vercel.app/) · [Video](YOUTUBE_URL) · [Deck](DRIVE_URL)
+**Links:** [Live mockup](https://krishivision-bima.vercel.app/) · [Video](https://www.youtube.com/watch?v=knb5alNgZQM) · [Deck](https://drive.google.com/file/d/17r0dGxH3MtcKF-r6mjYzPJl1pvS4WEbh/view)
 
 > **Status:** this repository holds the static frontend mockup and documentation only. Backend, database and AI code are not here yet (see [Tech architecture](#7-tech-architecture)).
 
@@ -31,11 +31,11 @@ Floods, flash floods and hail wipe out smallholder crops almost every year. Most
 | **~80%** | Share of Bangladeshi farmers who are small farmers and can't get regular bank loans. | Aethermind 2026 rulebook |
 | **~8.5%** | Non-performing loans in microfinance: USD 1.2 bn of a USD 14.1 bn portfolio, June 2025. When a flood wipes out a crop, the crop loan goes bad too. | [AFI](https://afi-global.org/?p=25137) |
 
-**One farmer.** Rahim Uddin (an illustrative farmer) grows Boro rice on 0.71 acre in Sunamganj. Banks won't lend to him, so he took a Tk 25,000 crop loan from a microfinance institution (MFI). His crop has no insurance. Two weeks before harvest, a flash flood drowns his field. His loan is still due, so he turns to a moneylender and sinks deeper into debt. He loses twice: the crop, then the debt trap.
+**Farmers lose twice.** When a flash flood drowns a field just before harvest, the farmer loses the crop and still owes the loan to the microfinance institution (MFI). With no insurance to fall back on, many borrow from moneylenders and sink deeper into debt, or default, and the MFI is left with a bad loan.
 
-**Why Rahim has no insurance.** Insurers can't see what happened to one small field. Sending a trained assessor to thousands of tiny plots at once costs more than the premium. Weather is too complex to price, so the few products that exist guess the loss from rain readings. Crop insurance here is still mostly small pilots, and weather-based insurance isn't legally recognised yet.
+**Why small farmers have no insurance.** Insurers can't see what happened to one small field. Sending a trained assessor to thousands of tiny plots at once costs more than the premium. Weather is too complex to price, so the few products that exist guess the loss from rain readings. Crop insurance here is still mostly small pilots, and weather-based insurance isn't legally recognised yet.
 
-**Basis risk.** A weather-index policy pays on a rainfall or river-level reading, so a farmer whose field flooded can still get nothing if the nearby station did not trigger. For Rahim: the rain gauge 20 km away says "rainfall normal", his field is under water, and the payout is Tk 0. That gap between the index and the real loss is called basis risk.
+**Basis risk.** A weather-index policy pays on a rainfall or river-level reading, so a farmer whose field flooded can still get nothing if the nearby weather station did not trigger. That gap between the index and the real loss is called basis risk.
 
 More detail: [docs/problem.md](docs/problem.md).
 
@@ -57,7 +57,7 @@ flowchart LR
 - **Approve.** The insurer sees the claim queue with AI scores and the before and after photos side by side, and approves in one click. The AI recommends; an insurer reviewer always decides. Uncertain claims go to a human.
 - **Paid.** The MFI loan is cleared first. The rest goes to the farmer's bKash, with a Bangla SMS. Target time from flood to payout is about 7 days [assumption].
 
-**Worked example (demo figures).** Insurance covers Rahim's crop (Tk 40,000), not just the loan. Payout = damage severity band × crop sum insured. Tk 30,000 is approved: Tk 26,250 clears his loan (Tk 25,000 principal plus Tk 1,250 service charge) and Tk 3,750 goes to his bKash.
+**Worked example (demo figures).** Rahim Uddin is an illustrative farmer: he grows Boro rice on 0.71 acre in Sunamganj and took a Tk 25,000 crop loan from an MFI. Two weeks before harvest a flash flood drowns his field, and a weather-index policy would pay him Tk 0 because the rain gauge 20 km away reads "rainfall normal". With KrishiVision Bima, insurance covers his crop (Tk 40,000), not just the loan. Payout = damage severity band × crop sum insured. Tk 30,000 is approved: Tk 26,250 clears his loan (Tk 25,000 principal plus Tk 1,250 service charge) and Tk 3,750 goes to his bKash.
 
 Full flows, the season timeline and the policy rules: [docs/user-flows.md](docs/user-flows.md).
 
@@ -150,7 +150,7 @@ flowchart LR
     INS --> PAY["Payout<br/>bKash sandbox or mock + SMS gateway"]
 ```
 
-Details, data plan and open questions: [docs/architecture.md](docs/architecture.md). How the static mockup itself is built: [docs/mockup-architecture.md](docs/mockup-architecture.md).
+Details, data plan and open questions: [docs/architecture.md](docs/architecture.md).
 
 ### Tech stack (proposal only)
 
@@ -164,7 +164,7 @@ Details, data plan and open questions: [docs/architecture.md](docs/architecture.
 | Database | PostgreSQL with PostGIS for plot polygons | GPS-inside-polygon checks and the portfolio map need spatial queries |
 | Photo storage | Object storage. Each photo keeps its hash, GPS and timestamp | Audit trail for every claim |
 | AI workers | Background jobs in Python: PyTorch and timm, OpenCV, an image-embedding model (for example DINOv2 or CLIP), perceptual hashing, EXIF checks | Heavy checks run off the request path, so the app never waits |
-| Damage classifier | A small pretrained CNN or ViT, fine-tuned on our own labelled field photos. A vision-language model returns structured JSON as a second opinion (provider not chosen) | No public dataset of whole-field paddy damage exists, so we build our own labels (see [docs/architecture.md](docs/architecture.md#data-an-honest-account)) |
+| Damage classifier | A small pretrained CNN or ViT, fine-tuned on our own labelled field photos. A vision-language model returns structured JSON as a second opinion (provider not chosen) | No public dataset of whole-field paddy damage exists, so we build our own labels |
 | Satellite | Google Earth Engine: Sentinel-1 radar flood mask (works through clouds) and Sentinel-2 NDVI drop, compared before and after the claim date | Free data. Satellites confirm the event; photos prove the plot |
 | Decision engine | Transparent weighted rules over checks 1-4, giving a confidence score: auto-approve, human review or reject. Weights and thresholds are not set yet and are tuned on demo data | Explainable to insurers. Version 1 is triage, with auto-pay later |
 | Bangla explanation | An LLM with a strict template, filled only from the structured results of the other checks | The language model writes the explanation and decides nothing |
@@ -180,7 +180,7 @@ This is our plan, not work already done. Dates and targets may change as we buil
 
 ### 10-day build plan (Dec 11-20)
 
-Backend, database and AI work starts on Day 1. We plan commits on at least 8 of the 10 days.
+Backend, database and AI work starts on Day 1. We plan commits on at least 8 of the 10 days, and every team member who writes code pushes from their own GitHub account.
 
 | Day | Focus |
 |---|---|
@@ -203,7 +203,7 @@ Backend, database and AI work starts on Day 1. We plan commits on at least 8 of 
 | **Expand**, Aman 2027 and Boro 2028 | 3-5 MFIs in more districts, add potato and maize | 10-20k policies; 60% repeat purchase |
 | **Scale**, 2028 onward | PKSF partner MFIs, bank-linked agri lending, and the claims-check API for other insurers | 100k+ policies; break-even |
 
-Go-to-market detail and fundraising paths: [docs/business-model.md](docs/business-model.md#go-to-market-and-pilot-plan). The full day-by-day plan by role: [docs/architecture.md](docs/architecture.md#build-sequence-dec-11-20).
+Go-to-market detail and fundraising paths: [docs/business-model.md](docs/business-model.md#go-to-market-and-pilot-plan). The full day-by-day plan by role: [docs/architecture.md](docs/architecture.md#build-sequence).
 
 ## 9. Risks
 
