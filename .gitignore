@@ -25,3 +25,4 @@ next-env.d.ts
 .env*
 .playwright-mcp
 scratch-*.png
+.impeccable/

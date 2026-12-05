@@ -42,16 +42,16 @@ export function OfficerHome() {
     { text: t('Pre-harvest photo · Rahim Uddin · quality {q}', { q: f.d(90) }), time: t('8 Apr, 10:21'), dot: 'var(--leaf)' },
   );
 
-  const stats: { icon: IconName; tint: string; value: number; label: string; style?: string }[] = [
+  const stats: { icon: IconName; tint: string; value: number; label: string; alert?: boolean }[] = [
     { icon: 'users', tint: 'tint-leaf c-leaf', value: 42 + (done ? 1 : 0), label: t('Farmers registered') },
     { icon: 'map', tint: 'tint-sky c-sky', value: 3 + (plot.saved ? 1 : 0), label: t('Plots awaiting baseline photo') },
     { icon: 'camera', tint: 'tint c-forest', value: 5, label: t('Crop-stage photos due this week') },
-    { icon: 'alert', tint: 'tint-amber c-amber', value: none ? 1 : 0, label: none ? t('Claim to file · flash flood') : t('Claims requiring attention'), style: none ? 'border-color:#E8C77E;background:#FFFBF1' : undefined },
+    { icon: 'alert', tint: 'tint-amber c-amber', value: none ? 1 : 0, label: none ? t('Claim to file · flash flood') : t('Claims requiring attention'), alert: none },
   ];
 
   return (
     <div className="page">
-      <PageHeader desktopOnly kicker={t('KrishiVision Bima · Field')} title={t('Field Officer')} sub={t('Jamalganj upazila, Sunamganj · Boro 2027')} />
+      <PageHeader desktopOnly kicker={t('KrishiVision Bima')} title={t('Field Officer')} sub={t('Jamalganj upazila, Sunamganj · Boro 2027')} />
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-6">
         <div className="col g16 min-w-0">
           <Reveal className="hero-forest r-l rel ovh" >
@@ -73,8 +73,8 @@ export function OfficerHome() {
 
           <div className="grid2 g10 lg:!grid-cols-4">
             {stats.map((s, i) => (
-              <Reveal key={s.label} index={i + 2} className="card p16 col g6">
-                <div className="col g6" style={s.style ? Object.fromEntries(s.style.split(';').map((p) => p.split(':'))) : undefined}>
+              <Reveal key={s.label} index={i + 2} className={`card p16 col g6 ${s.alert ? 'card-alert' : ''}`}>
+                <div className="col g6">
                   <span className={`icbox icbox-s ${s.tint}`}><Icon name={s.icon} size="s" /></span>
                   <CountUp className="kpi" value={s.value} />
                   <span className="t-xs muted w6">{s.label}</span>

@@ -105,7 +105,7 @@ export function officerBar(pathname: string, stage: Stage, regStep: number, { t,
   if (p === '/officer/timeline/') return [t('Crop photo record'), t('Growth timeline')];
   if (p === '/officer/claim/') return [t('Boro 2027'), stage === 'none' ? t('File damage claim') : t('Claim status')];
   if (p === '/officer/sync/') return [t('Offline support'), t('Sync queue')];
-  return [t('KrishiVision Bima · Field'), t('Field Officer')];
+  return [t('KrishiVision Bima'), t('Field Officer')];
 }
 
 /** Routes where the officer app is full-bleed (no top bar / bottom nav on phones). */

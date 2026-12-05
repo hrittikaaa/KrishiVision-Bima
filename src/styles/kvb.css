@@ -45,6 +45,7 @@
 .ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* surfaces */
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--sh-1)}
+.card.card-alert{background:#FFFBF1;border-color:#E8C77E}
 .card-s{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-m)}
 .tint{background:var(--sage)}.tint-sky{background:var(--sky-50)}.tint-amber{background:var(--amber-50)}.tint-coral{background:var(--coral-50)}.tint-leaf{background:var(--leaf-50)}
 .p8{padding:8px}.p12{padding:12px}.p16{padding:16px}.p20{padding:20px}.p24{padding:24px}.p28{padding:28px}.px16{padding-left:16px;padding-right:16px}.px20{padding-left:20px;padding-right:20px}
